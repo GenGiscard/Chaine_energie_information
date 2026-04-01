@@ -1,0 +1,1602 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chaîne d'énergie & d'information</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --w:   #ffffff;
+  --bg:  #f7f8fc;
+  --bg2: #eef0f8;
+  --ink: #0d0f1a;
+  --ink2:#2a2d3e;
+  --mu:  #7c7f94;
+  --brd: rgba(13,15,26,.07);
+  --brd2:rgba(13,15,26,.12);
+
+  --e:   #f59e0b;
+  --e2:  #ef7c08;
+  --e3:  #fef3c7;
+  --e4:  #fffbeb;
+  --eb:  rgba(245,158,11,.15);
+
+  --i:   #0ea5e9;
+  --i2:  #0284c7;
+  --i3:  #e0f2fe;
+  --i4:  #f0f9ff;
+  --ib:  rgba(14,165,233,.15);
+
+  --g:   #10b981;
+  --g3:  #d1fae5;
+  --r:   #ef4444;
+  --r3:  #fee2e2;
+  --am:  #f59e0b;
+
+  --sh: 0 4px 24px rgba(13,15,26,.07), 0 1px 4px rgba(13,15,26,.04);
+  --sh2:0 12px 48px rgba(13,15,26,.12), 0 2px 8px rgba(13,15,26,.06);
+  --rad:16px;
+  --rad2:22px;
+  --rad3:30px;
+
+  --fd: 'Syne', sans-serif;
+  --fb: 'Plus Jakarta Sans', sans-serif;
+  --fm: 'Fira Code', monospace;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font-family:var(--fb);font-size:15px;line-height:1.7;min-height:100vh;overflow-x:hidden}
+
+/* ── BLOBS ── */
+.blob-wrap{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.blob{position:absolute;border-radius:50%;filter:blur(80px);opacity:.35;animation:drift 18s ease-in-out infinite alternate}
+.blob1{width:600px;height:600px;background:radial-gradient(circle,#fde68a,#f59e0b00);top:-200px;left:-150px;animation-delay:0s}
+.blob2{width:500px;height:500px;background:radial-gradient(circle,#bae6fd,#0ea5e900);top:-100px;right:-100px;animation-delay:-6s}
+.blob3{width:400px;height:400px;background:radial-gradient(circle,#a7f3d0,#10b98100);bottom:-100px;left:30%;animation-delay:-12s}
+@keyframes drift{from{transform:translate(0,0) scale(1)}to{transform:translate(30px,20px) scale(1.05)}}
+
+/* ── LAYOUT ── */
+.page{position:relative;z-index:1;max-width:900px;margin:0 auto;padding:0 2rem 6rem}
+
+/* ── TOP NAV ── */
+.topbar{position:sticky;top:0;z-index:100;padding:1rem 0;display:flex;flex-direction:column;gap:.75rem;background:rgba(247,248,252,.88);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--brd)}
+.topbar-inner{display:flex;align-items:center;justify-content:space-between;gap:1rem}
+.site-badge{display:flex;align-items:center;gap:.6rem}
+.site-icon{width:36px;height:36px;background:linear-gradient(135deg,var(--e),var(--i));border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.site-name{font-family:var(--fd);font-size:1rem;font-weight:700;color:var(--ink);line-height:1.2}
+.site-name span{color:var(--e2);font-weight:800}
+.prog-dots{display:flex;gap:6px;align-items:center}
+.pdot{width:8px;height:8px;border-radius:50%;border:2px solid var(--brd2);background:transparent;transition:all .3s}
+.pdot.done{background:var(--g);border-color:var(--g)}
+.pdot.cur-e{background:var(--e);border-color:var(--e);transform:scale(1.3)}
+.pdot.cur-i{background:var(--i);border-color:var(--i);transform:scale(1.3)}
+.pdot.cur-g{background:var(--g);border-color:var(--g);transform:scale(1.3)}
+.pdot.cur-n{background:var(--ink);border-color:var(--ink);transform:scale(1.3)}
+.prog-txt{font-family:var(--fm);font-size:10px;color:var(--mu);letter-spacing:.04em}
+
+/* ── PILL NAV ── */
+.pill-nav{display:flex;gap:6px;flex-wrap:wrap}
+.pill{font-family:var(--fd);font-size:12px;font-weight:600;padding:7px 16px;border-radius:999px;cursor:pointer;transition:all .22s cubic-bezier(.2,.8,.4,1);border:1.5px solid var(--brd2);background:var(--w);color:var(--mu);white-space:nowrap}
+.pill:hover{background:var(--bg2);color:var(--ink);transform:translateY(-1px);box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.pill.p-act{background:var(--ink);color:#fff;border-color:var(--ink);box-shadow:0 2px 10px rgba(13,15,26,.2)}
+.pill.p-e{background:linear-gradient(135deg,var(--e),var(--e2));color:#fff;border-color:transparent;box-shadow:0 2px 12px rgba(245,158,11,.35)}
+.pill.p-i{background:linear-gradient(135deg,var(--i),var(--i2));color:#fff;border-color:transparent;box-shadow:0 2px 12px rgba(14,165,233,.35)}
+.pill.p-g{background:linear-gradient(135deg,#10b981,#059669);color:#fff;border-color:transparent;box-shadow:0 2px 12px rgba(16,185,129,.3)}
+
+/* ── SECTIONS ── */
+.section{display:none;animation:up .45s cubic-bezier(.2,.8,.4,1)}
+.section.active{display:block}
+@keyframes up{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── HERO ── */
+.hero{margin:2.5rem 0 2rem;position:relative}
+.hero-kicker{display:inline-flex;align-items:center;gap:8px;font-family:var(--fm);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--mu);background:var(--w);border:1px solid var(--brd2);border-radius:999px;padding:5px 14px;margin-bottom:1.1rem;box-shadow:var(--sh)}
+.hero-dot{width:7px;height:7px;border-radius:50%;animation:pulse 1.8s infinite}
+.hero-dot-e{background:var(--e)}
+.hero-dot-i{background:var(--i)}
+.hero-dot-g{background:var(--g)}
+.hero-dot-n{background:var(--ink)}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.7)}}
+.hero-title{font-family:var(--fd);font-size:clamp(2.2rem,5vw,3.2rem);font-weight:800;line-height:1.1;margin-bottom:.7rem;color:var(--ink)}
+.hl-e{background:linear-gradient(135deg,var(--e),var(--e2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hl-i{background:linear-gradient(135deg,var(--i),var(--i2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero-sub{font-size:16px;color:var(--mu);max-width:520px;line-height:1.7}
+
+/* ── CARDS ── */
+.card{background:var(--w);border:1px solid var(--brd);border-radius:var(--rad2);padding:1.75rem 2rem;margin-bottom:1.25rem;box-shadow:var(--sh);position:relative;overflow:hidden}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:transparent}
+.card-e::before{background:linear-gradient(90deg,var(--e),var(--e2))}
+.card-i::before{background:linear-gradient(90deg,var(--i),var(--i2))}
+.card-g::before{background:linear-gradient(90deg,var(--g),#059669)}
+.card-label{display:inline-flex;align-items:center;gap:6px;font-family:var(--fm);font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;padding:4px 12px;border-radius:999px;margin-bottom:.9rem}
+.cl-e{background:var(--e3);color:var(--e2)}
+.cl-i{background:var(--i3);color:var(--i2)}
+.cl-g{background:var(--g3);color:#059669}
+.cl-n{background:var(--bg2);color:var(--mu)}
+.card h3{font-family:var(--fd);font-size:1.15rem;font-weight:700;margin-bottom:.5rem}
+
+/* ── DUAL CARD ── */
+.dual{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1.25rem}
+.dual-card{background:var(--w);border:1px solid var(--brd);border-radius:var(--rad2);padding:1.5rem;box-shadow:var(--sh);transition:transform .2s,box-shadow .2s}
+.dual-card:hover{transform:translateY(-3px);box-shadow:var(--sh2)}
+.dc-e{border-top:3px solid var(--e)}
+.dc-i{border-top:3px solid var(--i)}
+.dc-big{font-size:2rem;margin-bottom:.5rem}
+.dc-title{font-family:var(--fd);font-size:1.05rem;font-weight:700;margin-bottom:.3rem}
+.dc-desc{font-size:13px;color:var(--mu);line-height:1.65}
+
+/* ── GRADIENT BAND ── */
+.gband{border-radius:var(--rad2);padding:2rem;margin-bottom:1.25rem;position:relative;overflow:hidden}
+.gband-e{background:linear-gradient(135deg,#fffbeb 0%,#fef3c7 60%,#fde68a 100%);border:1px solid rgba(245,158,11,.2)}
+.gband-i{background:linear-gradient(135deg,#f0f9ff 0%,#e0f2fe 60%,#bae6fd 100%);border:1px solid rgba(14,165,233,.2)}
+.gband-g{background:linear-gradient(135deg,#ecfdf5 0%,#d1fae5 100%);border:1px solid rgba(16,185,129,.2)}
+.gband h2{font-family:var(--fd);font-size:1.3rem;font-weight:800;margin-bottom:.4rem}
+.gband p{font-size:14px;line-height:1.75;color:var(--ink2);max-width:560px}
+.gband-deco{position:absolute;right:-20px;top:-20px;font-size:120px;opacity:.08;line-height:1}
+
+/* ── FUNCTION GRID ── */
+.fn-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:.75rem;margin:.75rem 0}
+.fn-card{background:var(--bg);border:1.5px solid var(--brd);border-radius:var(--rad);padding:1.1rem .9rem;text-align:center;cursor:pointer;transition:all .22s cubic-bezier(.2,.8,.4,1)}
+.fn-card:hover{transform:translateY(-4px);box-shadow:var(--sh2);background:var(--w)}
+.fn-card.sel-e{border-color:var(--e);background:var(--e4);box-shadow:0 4px 20px rgba(245,158,11,.2)}
+.fn-card.sel-i{border-color:var(--i);background:var(--i4);box-shadow:0 4px 20px rgba(14,165,233,.2)}
+.fn-num{font-family:var(--fm);font-size:9px;letter-spacing:.08em;text-transform:uppercase;padding:2px 8px;border-radius:999px;display:inline-block;margin-bottom:.3rem}
+.fn-ne{background:var(--e3);color:var(--e2)}
+.fn-ni{background:var(--i3);color:var(--i2)}
+.fn-ico{font-size:26px;margin-bottom:.3rem}
+.fn-name{font-family:var(--fd);font-size:13px;font-weight:700;color:var(--ink2)}
+.fn-sub{font-size:11px;color:var(--mu);margin-top:.15rem}
+
+/* ── INFO PANEL ── */
+.ipanel{background:var(--w);border:1.5px solid var(--brd2);border-radius:var(--rad);padding:1.1rem 1.4rem;font-size:13.5px;line-height:1.8;color:var(--ink2);display:none;margin-top:.75rem;box-shadow:var(--sh);animation:up .2s ease}
+.ipanel.show{display:block}
+.ip-head{font-family:var(--fd);font-size:1rem;font-weight:700;margin-bottom:.4rem}
+
+/* ── TABS ── */
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:1rem}
+.tab{font-family:var(--fd);font-size:12.5px;font-weight:600;background:var(--bg);border:1.5px solid var(--brd2);color:var(--mu);border-radius:999px;padding:7px 16px;cursor:pointer;transition:all .2s}
+.tab:hover{background:var(--bg2);color:var(--ink)}
+.tab.t-e{background:var(--e);border-color:var(--e);color:#fff;box-shadow:0 2px 10px rgba(245,158,11,.3)}
+.tab.t-i{background:var(--i);border-color:var(--i);color:#fff;box-shadow:0 2px 10px rgba(14,165,233,.3)}
+
+/* ── TABLE ── */
+.tbl{overflow-x:auto;border-radius:var(--rad);border:1px solid var(--brd)}
+table{width:100%;border-collapse:collapse;font-size:13.5px;background:var(--w)}
+th{font-family:var(--fm);font-size:9px;text-transform:uppercase;letter-spacing:.09em;padding:10px 16px;text-align:left;background:var(--bg);color:var(--mu);border-bottom:1px solid var(--brd)}
+td{padding:10px 16px;border-bottom:1px solid var(--brd);color:var(--ink2);vertical-align:top}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:var(--bg)}
+
+/* ── BADGES ── */
+.badge{display:inline-block;font-family:var(--fm);font-size:9px;letter-spacing:.06em;text-transform:uppercase;padding:3px 10px;border-radius:999px}
+.be{background:var(--e3);color:var(--e2);border:1px solid rgba(245,158,11,.25)}
+.bi{background:var(--i3);color:var(--i2);border:1px solid rgba(14,165,233,.2)}
+.bg{background:var(--g3);color:#059669;border:1px solid rgba(16,185,129,.2)}
+
+/* ── DEF BOX ── */
+.def{background:var(--bg);border-radius:var(--rad);border-left:3px solid var(--e);padding:1.1rem 1.4rem;margin:.75rem 0;font-size:14.5px;line-height:1.8;color:var(--ink2)}
+.def-i{border-color:var(--i)}
+.def strong{color:var(--e2)}
+.def-i strong{color:var(--i2)}
+
+/* ── ICON GRID ── */
+.ig{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.75rem;margin:.75rem 0}
+.ic{background:var(--w);border:1px solid var(--brd);border-radius:var(--rad);padding:1.1rem;box-shadow:var(--sh);transition:box-shadow .2s}
+.ic:hover{box-shadow:var(--sh2)}
+.ic .ii{font-size:22px;margin-bottom:.35rem}
+.ic .in{font-family:var(--fd);font-size:12.5px;font-weight:700;margin-bottom:.2rem}
+.ic .id{font-size:12px;color:var(--mu);line-height:1.55}
+
+/* ── SYS CHAIN ── */
+.sc{display:inline-flex;flex-direction:column;align-items:center;padding:.8rem .9rem;background:var(--w);border:1.5px solid var(--brd);border-radius:var(--rad);cursor:pointer;transition:all .22s cubic-bezier(.2,.8,.4,1);min-width:88px;text-align:center;box-shadow:var(--sh)}
+.sc:hover{transform:translateY(-4px);box-shadow:var(--sh2)}
+.sc .sci{font-size:20px;margin-bottom:3px}
+.sc .scf{font-family:var(--fm);font-size:7.5px;text-transform:uppercase;letter-spacing:.07em;margin-bottom:2px}
+.sc .scn{font-size:11.5px;font-weight:700;color:var(--ink2)}
+.srow{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-bottom:.75rem}
+.sarr{color:var(--mu);font-size:14px}
+
+/* ── QCM ── */
+.qb{background:var(--w);border:1px solid var(--brd);border-radius:var(--rad2);padding:1.5rem 1.75rem;margin-bottom:.9rem;box-shadow:var(--sh);transition:box-shadow .2s}
+.qb:hover{box-shadow:var(--sh2)}
+.qn{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;background:var(--bg);border-radius:50%;font-family:var(--fm);font-size:11px;color:var(--mu);margin-bottom:.55rem}
+.qq{font-family:var(--fd);font-size:14.5px;font-weight:700;margin-bottom:.85rem;color:var(--ink);line-height:1.45}
+.qopts{display:flex;flex-direction:column;gap:7px}
+.qopt{background:var(--bg);border:1.5px solid var(--brd2);border-radius:10px;padding:10px 16px;font-size:13.5px;font-family:var(--fb);font-weight:600;cursor:pointer;transition:all .18s;text-align:left;color:var(--ink2)}
+.qopt:hover:not(:disabled){background:var(--bg2);border-color:var(--brd2);color:var(--ink);transform:translateX(4px)}
+.qopt.ok{background:var(--g3);border-color:rgba(16,185,129,.4);color:#059669;font-weight:700}
+.qopt.ko{background:var(--r3);border-color:rgba(239,68,68,.3);color:var(--r)}
+.qfb{font-size:12.5px;margin-top:.6rem;min-height:18px;line-height:1.6}
+.qsc{background:linear-gradient(135deg,var(--g3),#a7f3d0);border:1px solid rgba(16,185,129,.25);border-radius:var(--rad);padding:1rem 1.5rem;text-align:center;font-family:var(--fd);font-size:1.15rem;font-weight:700;margin-top:.5rem;display:none}
+
+/* ── DND ── */
+.dpool{display:flex;flex-wrap:wrap;gap:8px;padding:1rem;background:var(--bg);border-radius:var(--rad);border:1.5px dashed var(--brd2);min-height:56px;margin-bottom:1rem}
+.dchip{background:var(--w);border:1.5px solid var(--brd2);border-radius:8px;padding:6px 14px;font-size:12.5px;font-weight:600;cursor:grab;user-select:none;transition:all .18s;color:var(--ink2);box-shadow:var(--sh)}
+.dchip:hover{box-shadow:var(--sh2);transform:translateY(-1px)}
+.dzones{display:grid;grid-template-columns:1fr 1fr;gap:.85rem}
+.dzone{background:var(--w);border:2px dashed var(--brd2);border-radius:var(--rad2);padding:1.25rem 1.1rem;min-height:130px;transition:all .2s}
+.dzone.ov-e{border-color:var(--e);background:var(--e4)}
+.dzone.ov-i{border-color:var(--i);background:var(--i4)}
+.dzt{font-family:var(--fd);font-size:12.5px;font-weight:700;margin-bottom:.65rem}
+.dpl{display:flex;flex-direction:column;gap:5px}
+.dres{font-family:var(--fd);font-size:1rem;font-weight:700;margin-top:.85rem;min-height:22px}
+
+/* ── BUILDER ── */
+.brow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:1rem}
+.bslot{flex:1;min-width:90px;max-width:140px;min-height:66px;background:var(--bg);border:2px dashed var(--brd2);border-radius:var(--rad);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:6px;transition:all .2s}
+.bslot.fe{background:var(--e4);border:2px solid rgba(245,158,11,.35)}
+.bslot.fi{background:var(--i4);border:2px solid rgba(14,165,233,.28)}
+.bfn{font-family:var(--fm);font-size:7.5px;text-transform:uppercase;letter-spacing:.07em;margin-bottom:3px}
+.bval{font-size:11.5px;font-weight:700}
+.barr{color:var(--mu);font-size:14px;flex-shrink:0}
+.bch{display:flex;flex-wrap:wrap;gap:7px}
+.bbtn{background:var(--w);border:1.5px solid var(--brd2);border-radius:9px;padding:8px 14px;font-size:13px;font-family:var(--fb);font-weight:700;cursor:pointer;transition:all .2s;color:var(--ink2);box-shadow:var(--sh)}
+.bbtn:hover:not(:disabled){border-color:var(--e);color:var(--e2);transform:translateY(-1px);box-shadow:var(--sh2)}
+.bbtn:disabled{opacity:.3;cursor:default;box-shadow:none;transform:none}
+
+/* ── NAV ROW ── */
+.nav-row{display:flex;justify-content:space-between;align-items:center;margin-top:2.5rem;padding-top:1.75rem;border-top:1px solid var(--brd)}
+.nbtn{font-family:var(--fd);font-size:13.5px;font-weight:700;padding:11px 24px;border-radius:999px;cursor:pointer;transition:all .22s;border:1.5px solid var(--brd2);background:var(--w);color:var(--mu);box-shadow:var(--sh)}
+.nbtn:hover{color:var(--ink);box-shadow:var(--sh2);transform:translateY(-1px)}
+.nbtn.ne{background:linear-gradient(135deg,var(--e),var(--e2));border-color:transparent;color:#fff;box-shadow:0 4px 16px rgba(245,158,11,.35)}
+.nbtn.ne:hover{box-shadow:0 6px 24px rgba(245,158,11,.5);transform:translateY(-2px)}
+.nbtn.ni{background:linear-gradient(135deg,var(--i),var(--i2));border-color:transparent;color:#fff;box-shadow:0 4px 16px rgba(14,165,233,.35)}
+.nbtn.ni:hover{box-shadow:0 6px 24px rgba(14,165,233,.5);transform:translateY(-2px)}
+.nbtn.ng{background:linear-gradient(135deg,var(--g),#059669);border-color:transparent;color:#fff;box-shadow:0 4px 16px rgba(16,185,129,.3)}
+.nbtn.ng:hover{box-shadow:0 6px 24px rgba(16,185,129,.45);transform:translateY(-2px)}
+.nbtn:disabled{opacity:.35;cursor:default;transform:none;box-shadow:none}
+
+/* ── SECTION LABEL ── */
+.sec-lbl{display:flex;align-items:center;gap:.75rem;margin:2.5rem 0 1.25rem;font-family:var(--fd);font-size:1.5rem;font-weight:800}
+.sec-lbl::after{content:'';flex:1;height:1px;background:var(--brd2)}
+.sl-badge{font-family:var(--fm);font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;padding:4px 12px;border-radius:999px;font-weight:400}
+.rst-btn{background:var(--bg);border:1px solid var(--brd2);border-radius:999px;padding:7px 16px;font-size:12.5px;font-family:var(--fd);font-weight:600;cursor:pointer;color:var(--mu);transition:all .18s;margin-top:.75rem}
+.rst-btn:hover{background:var(--bg2);color:var(--ink)}
+
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--brd2);border-radius:3px}
+
+@media(max-width:640px){
+  .page{padding:0 1rem 5rem}
+  .dual{grid-template-columns:1fr}
+  .dzones{grid-template-columns:1fr}
+  .pill-nav{gap:4px}
+  .pill{font-size:11px;padding:6px 12px}
+  .hero-title{font-size:1.9rem}
+}
+
+/* ── MEMORY GAME ── */
+.mem-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:.65rem;margin:.75rem 0}
+.mem-card{aspect-ratio:1.2;cursor:pointer;perspective:600px;user-select:none}
+.mem-inner{width:100%;height:100%;position:relative;transform-style:preserve-3d;transition:transform .45s cubic-bezier(.2,.8,.4,1)}
+.mem-card.flipped .mem-inner{transform:rotateY(180deg)}
+.mem-face{position:absolute;inset:0;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:.5rem;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.mem-back{background:linear-gradient(135deg,var(--i),var(--i2));box-shadow:var(--sh)}
+.mem-back-icon{font-size:28px}
+.mem-front{transform:rotateY(180deg);background:var(--w);border:2px solid var(--brd2);box-shadow:var(--sh);text-align:center}
+.mem-front .mf-icon{font-size:20px;margin-bottom:.25rem}
+.mem-front .mf-text{font-family:var(--fd);font-size:11px;font-weight:700;color:var(--ink2);line-height:1.3}
+.mem-front .mf-cat{font-family:var(--fm);font-size:8.5px;text-transform:uppercase;letter-spacing:.07em;margin-top:.2rem}
+.mem-card.matched .mem-front{border-color:var(--g);background:var(--g3)}
+.mem-card.wrong .mem-front{border-color:var(--r);background:var(--r3)}
+.mem-stats{display:flex;gap:1rem;margin-bottom:.75rem;flex-wrap:wrap}
+.mstat{background:var(--bg);border:1px solid var(--brd);border-radius:10px;padding:.5rem 1rem;text-align:center;flex:1;min-width:80px}
+.mstat-val{font-family:var(--fd);font-size:1.5rem;font-weight:800}
+.mstat-lbl{font-family:var(--fm);font-size:9px;text-transform:uppercase;letter-spacing:.08em;color:var(--mu)}
+
+/* ── VRAI/FAUX ── */
+.vf-wrap{display:flex;flex-direction:column;gap:.7rem}
+.vf-card{background:var(--w);border:1.5px solid var(--brd);border-radius:16px;padding:1.25rem 1.5rem;box-shadow:var(--sh);transition:box-shadow .2s}
+.vf-num{font-family:var(--fm);font-size:9px;color:var(--mu);text-transform:uppercase;letter-spacing:.08em;margin-bottom:.3rem}
+.vf-q{font-family:var(--fd);font-size:14px;font-weight:700;margin-bottom:.7rem;line-height:1.45}
+.vf-btns{display:flex;gap:.5rem}
+.vf-btn{flex:1;padding:9px;border-radius:10px;font-family:var(--fd);font-size:13px;font-weight:700;cursor:pointer;border:1.5px solid;transition:all .18s}
+.vf-v{background:var(--g3);border-color:rgba(16,185,129,.3);color:#059669}
+.vf-v:hover:not(:disabled){background:var(--g);color:#fff;border-color:var(--g);transform:scale(1.03)}
+.vf-f{background:var(--r3);border-color:rgba(239,68,68,.25);color:var(--r)}
+.vf-f:hover:not(:disabled){background:var(--r);color:#fff;border-color:var(--r);transform:scale(1.03)}
+.vf-btn:disabled{opacity:.5;cursor:default;transform:none}
+.vf-btn.vf-correct{background:var(--g);color:#fff;border-color:var(--g);box-shadow:0 2px 10px rgba(16,185,129,.35)}
+.vf-btn.vf-wrong{background:var(--r);color:#fff;border-color:var(--r)}
+.vf-fb{font-size:12px;margin-top:.5rem;min-height:16px;line-height:1.55}
+.vf-timer{font-family:var(--fm);font-size:11px;color:var(--mu);margin-bottom:.5rem}
+.vf-scoreboard{background:linear-gradient(135deg,#ecfdf5,#d1fae5);border:1px solid rgba(16,185,129,.25);border-radius:16px;padding:1.25rem 1.5rem;text-align:center;font-family:var(--fd);font-size:1.2rem;font-weight:800;display:none;margin-top:.5rem}
+
+/* ── TEXTE À TROUS ── */
+.blank{display:inline-block;border-bottom:2px solid var(--i);min-width:90px;padding:1px 6px;font-weight:700;cursor:pointer;border-radius:4px;transition:all .2s;background:var(--i4);color:var(--i2);font-family:var(--fd)}
+.blank:hover{background:var(--i3)}
+.blank.ok{background:var(--g3);border-color:var(--g);color:#059669}
+.blank.ko{background:var(--r3);border-color:var(--r);color:var(--r)}
+.blank-choices{display:flex;flex-wrap:wrap;gap:7px;margin:.85rem 0}
+.bc-btn{background:var(--w);border:1.5px solid var(--brd2);border-radius:999px;padding:6px 16px;font-size:13px;font-family:var(--fd);font-weight:700;cursor:pointer;color:var(--ink2);transition:all .18s;box-shadow:var(--sh)}
+.bc-btn:hover:not(.used){background:var(--i4);border-color:var(--i);color:var(--i2);transform:translateY(-1px)}
+.bc-btn.used{opacity:.3;cursor:default}
+.blank-text{font-size:14.5px;line-height:2.2;color:var(--ink2)}
+
+/* ── MYSTÈRE ── */
+.myst-card{background:var(--w);border:1.5px solid var(--brd);border-radius:20px;padding:1.5rem;margin-bottom:.85rem;box-shadow:var(--sh)}
+.myst-clues{list-style:none;display:flex;flex-direction:column;gap:.5rem;margin:.75rem 0}
+.myst-clues li{display:flex;align-items:flex-start;gap:.6rem;font-size:14px;color:var(--ink2)}
+.myst-clues li::before{content:'🔍';flex-shrink:0;margin-top:.1rem}
+.myst-opts{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin-top:.85rem}
+.myst-btn{background:var(--bg);border:1.5px solid var(--brd2);border-radius:12px;padding:.85rem;font-family:var(--fd);font-size:13px;font-weight:700;cursor:pointer;transition:all .2s;color:var(--ink2);text-align:left;display:flex;align-items:center;gap:.5rem}
+.myst-btn:hover:not(:disabled){background:var(--bg2);border-color:var(--brd2);transform:translateY(-2px);box-shadow:var(--sh)}
+.myst-btn.mok{background:var(--g3);border-color:rgba(16,185,129,.4);color:#059669}
+.myst-btn.mko{background:var(--r3);border-color:rgba(239,68,68,.3);color:var(--r)}
+.myst-btn:disabled{cursor:default;transform:none}
+.myst-progress{display:flex;gap:5px;margin-bottom:.75rem}
+.myst-dot{width:10px;height:10px;border-radius:50%;background:var(--bg2);border:2px solid var(--brd2);transition:all .3s}
+.myst-dot.ok{background:var(--g);border-color:var(--g)}
+.myst-dot.ko{background:var(--r);border-color:var(--r)}
+.myst-dot.cur{background:var(--e);border-color:var(--e);transform:scale(1.3)}
+
+/* ── CHASSE AUX ERREURS ── */
+.err-chain{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:.75rem 0}
+.err-comp{display:flex;flex-direction:column;align-items:center;padding:.75rem .85rem;border-radius:14px;border:2px solid var(--brd);background:var(--w);cursor:pointer;text-align:center;transition:all .22s;min-width:90px;box-shadow:var(--sh)}
+.err-comp:hover{transform:translateY(-3px);box-shadow:var(--sh2)}
+.err-comp.err-sel{border-color:var(--e);background:#fffbeb;box-shadow:0 4px 20px rgba(245,158,11,.2)}
+.err-comp.err-ok{border-color:var(--g);background:var(--g3);cursor:default;transform:none}
+.err-comp.err-bad{border-color:var(--r);background:var(--r3);animation:shake .4s}
+.err-comp .ei{font-size:20px;margin-bottom:3px}
+.err-comp .ef{font-family:var(--fm);font-size:7.5px;text-transform:uppercase;letter-spacing:.06em}
+.err-comp .en{font-size:11.5px;font-weight:700;color:var(--ink2)}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.err-replace{display:flex;flex-wrap:wrap;gap:7px;margin-top:.85rem}
+.err-choice{background:var(--w);border:1.5px solid var(--brd2);border-radius:9px;padding:7px 14px;font-size:13px;font-family:var(--fd);font-weight:700;cursor:pointer;color:var(--ink2);box-shadow:var(--sh);transition:all .2s}
+.err-choice:hover:not(:disabled){transform:translateY(-1px);box-shadow:var(--sh2);border-color:var(--e);color:var(--e)}
+.err-choice:disabled{opacity:.3;cursor:default}
+
+/* ── SCENARIO ── */
+.scenario-panel{background:linear-gradient(135deg,#1e1b4b,#312e81);border-radius:20px;padding:1.75rem;color:#fff;margin:.75rem 0;position:relative;overflow:hidden}
+.scenario-panel::before{content:'🔧';position:absolute;right:-10px;top:-10px;font-size:100px;opacity:.08}
+.sc-title{font-family:var(--fd);font-size:1.15rem;font-weight:800;margin-bottom:.35rem}
+.sc-desc{font-size:14px;line-height:1.75;color:rgba(255,255,255,.75);margin-bottom:1rem}
+.sc-question{font-family:var(--fd);font-size:14px;font-weight:700;color:#fbbf24;margin-bottom:.75rem}
+.sc-choices{display:flex;flex-direction:column;gap:.5rem}
+.sc-choice{background:rgba(255,255,255,.08);border:1.5px solid rgba(255,255,255,.15);border-radius:10px;padding:.75rem 1rem;font-size:13.5px;font-family:var(--fd);font-weight:600;cursor:pointer;color:rgba(255,255,255,.85);transition:all .2s;text-align:left}
+.sc-choice:hover:not(:disabled){background:rgba(255,255,255,.15);border-color:rgba(255,255,255,.3);transform:translateX(4px)}
+.sc-choice.sc-ok{background:rgba(16,185,129,.25);border-color:rgba(16,185,129,.5);color:#6ee7b7}
+.sc-choice.sc-ko{background:rgba(239,68,68,.2);border-color:rgba(239,68,68,.4);color:#fca5a5}
+.sc-choice:disabled{cursor:default;transform:none}
+.sc-fb{font-size:13px;margin-top:.75rem;color:rgba(255,255,255,.7);min-height:16px;line-height:1.6}
+.sc-nav{display:flex;gap:.75rem;margin-top:1rem;align-items:center}
+.sc-nbtn{background:rgba(255,255,255,.12);border:1.5px solid rgba(255,255,255,.2);border-radius:999px;padding:8px 20px;font-family:var(--fd);font-size:13px;font-weight:700;cursor:pointer;color:#fff;transition:all .2s}
+.sc-nbtn:hover:not(:disabled){background:rgba(255,255,255,.22)}
+.sc-nbtn:disabled{opacity:.3;cursor:default}
+.sc-counter{font-family:var(--fm);font-size:10px;color:rgba(255,255,255,.45);margin-left:auto}
+
+/* ── SYS BUILD ── */
+.sb-step{background:var(--w);border:1.5px solid var(--brd);border-radius:16px;padding:1.25rem 1.5rem;margin-bottom:.85rem;box-shadow:var(--sh)}
+.sb-step .sbs-fn{font-family:var(--fm);font-size:9.5px;text-transform:uppercase;letter-spacing:.09em;margin-bottom:.3rem}
+.sb-step .sbs-q{font-family:var(--fd);font-size:14px;font-weight:700;color:var(--ink);margin-bottom:.75rem;line-height:1.45}
+.sb-step .sbs-opts{display:flex;flex-wrap:wrap;gap:7px}
+.sb-opt{background:var(--bg);border:1.5px solid var(--brd2);border-radius:9px;padding:8px 16px;font-size:13px;font-family:var(--fb);font-weight:600;cursor:pointer;transition:all .18s;color:var(--ink2)}
+.sb-opt:hover:not(:disabled){background:var(--bg2);border-color:var(--e);color:var(--e);transform:translateY(-1px)}
+.sb-opt.sb-ok{background:var(--g3);border-color:rgba(16,185,129,.4);color:#059669;font-weight:700}
+.sb-opt.sb-ko{background:var(--r3);border-color:rgba(239,68,68,.3);color:var(--r)}
+.sb-opt:disabled{cursor:default}
+/* ── RIDDLE ── */
+.riddle-card{background:var(--w);border:1.5px solid var(--brd);border-radius:20px;padding:1.5rem;margin-bottom:.85rem;box-shadow:var(--sh)}
+.riddle-txt{font-family:var(--fd);font-size:1.1rem;font-weight:700;color:var(--ink);margin-bottom:.85rem;line-height:1.5;font-style:italic}
+.riddle-opts{display:grid;grid-template-columns:1fr 1fr;gap:.65rem}
+.riddle-btn{background:var(--bg);border:1.5px solid var(--brd2);border-radius:12px;padding:.9rem 1rem;font-family:var(--fd);font-size:13px;font-weight:700;cursor:pointer;transition:all .2s;color:var(--ink2);text-align:left;display:flex;align-items:center;gap:.5rem}
+.riddle-btn:hover:not(:disabled){background:var(--i4);border-color:var(--i);transform:translateY(-2px);box-shadow:var(--sh)}
+.riddle-btn.r-ok{background:var(--g3);border-color:rgba(16,185,129,.4);color:#059669}
+.riddle-btn.r-ko{background:var(--r3);border-color:rgba(239,68,68,.3);color:var(--r)}
+.riddle-btn:disabled{cursor:default;transform:none}
+.riddle-prog{display:flex;gap:5px;margin-bottom:.75rem;flex-wrap:wrap}
+.rdot{width:10px;height:10px;border-radius:50%;background:var(--bg2);border:2px solid var(--brd2);transition:all .3s}
+.rdot.ok{background:var(--g);border-color:var(--g)}
+.rdot.ko{background:var(--r);border-color:var(--r)}
+.rdot.cur{background:var(--i);border-color:var(--i);transform:scale(1.3)}
+/* ── SPRINT ── */
+.sprint-q{font-family:var(--fd);font-size:1.1rem;font-weight:700;color:#fff;margin-bottom:.75rem;line-height:1.45}
+.sprint-opts{display:flex;flex-direction:column;gap:7px;margin-bottom:.75rem}
+.sprint-opt{background:rgba(255,255,255,.09);border:1.5px solid rgba(255,255,255,.18);border-radius:10px;padding:10px 16px;font-size:13.5px;font-family:var(--fb);font-weight:600;cursor:pointer;color:#fff;transition:all .15s;text-align:left}
+.sprint-opt:hover:not(:disabled){background:rgba(255,255,255,.18);transform:translateX(4px)}
+.sprint-opt.s-ok{background:rgba(16,185,129,.3);border-color:rgba(16,185,129,.6);color:#6ee7b7}
+.sprint-opt.s-ko{background:rgba(239,68,68,.22);border-color:rgba(239,68,68,.4);color:#fca5a5}
+.sprint-opt:disabled{cursor:default;transform:none}
+.sprint-bar{height:8px;background:rgba(255,255,255,.12);border-radius:999px;overflow:hidden;margin-bottom:.5rem}
+.sprint-fill{height:100%;background:linear-gradient(90deg,var(--g),var(--i));border-radius:999px;transition:width 1s linear}
+.sprint-hud{display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem}
+.sprint-timer{font-family:var(--fm);font-size:1.1rem;font-weight:600;color:#fbbf24}
+.sprint-score-badge{background:rgba(255,255,255,.1);border-radius:999px;padding:4px 14px;font-family:var(--fm);font-size:12px;color:rgba(255,255,255,.7)}
+.sprint-num{font-family:var(--fm);font-size:10px;color:rgba(255,255,255,.4);letter-spacing:.06em}
+
+</style>
+</head>
+<body>
+<div class="blob-wrap">
+  <div class="blob blob1"></div>
+  <div class="blob blob2"></div>
+  <div class="blob blob3"></div>
+</div>
+
+<div class="page">
+
+<!-- ══ TOP NAV ══ -->
+<div class="topbar">
+  <div class="topbar-inner">
+    <div class="site-badge" style="gap:.85rem">
+      <img src="data:image/jpeg;base64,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" alt="ESTIC" style="height:46px;width:auto;border-radius:6px;flex-shrink:0">
+      <div>
+        <div class="site-name">Chaîne <span>d'énergie</span> & d'information</div>
+        <div style="font-family:var(--fm);font-size:9.5px;color:var(--mu);letter-spacing:.06em;margin-top:2px">Mathieu Agostini · ESTIC</div>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:.85rem">
+      <div class="prog-dots" id="pdots">
+        <div class="pdot cur-n" id="pd0"></div>
+        <div class="pdot" id="pd1"></div>
+        <div class="pdot" id="pd2"></div>
+        <div class="pdot" id="pd3"></div>
+        <div class="pdot" id="pd4"></div>
+      </div>
+      <div class="prog-txt" id="ptxt">1/5</div>
+    </div>
+  </div>
+  <div class="pill-nav">
+    <div class="pill p-act" id="pill0" onclick="goTo(0)">🏠 Intro</div>
+    <div class="pill" id="pill1" onclick="goTo(1)">⚡ Énergie</div>
+    <div class="pill" id="pill2" onclick="goTo(2)">📡 Information</div>
+    <div class="pill" id="pill3" onclick="goTo(3)">🔍 Exemples</div>
+    <div class="pill" id="pill4" onclick="goTo(4)">✏️ Exercices</div>
+  </div>
+</div>
+
+<!-- ══════════ SECTION 0 ══════════ -->
+<div class="section active" id="sec0">
+  <div class="hero">
+    <div class="hero-kicker"><div class="hero-dot hero-dot-n"></div>Technologie · Niveau 4e / 3e</div>
+    <h1 class="hero-title">Analyser un<br><span class="hl-e">système</span> <span class="hl-i">technique</span></h1>
+    <p class="hero-sub">Tout objet automatisé possède deux chaînes complémentaires. Comprends leur structure pour analyser n'importe quel système.</p>
+  </div>
+
+  <div class="dual">
+    <div class="dual-card dc-e">
+      <div class="dc-big">⚡</div>
+      <div class="dc-title" style="color:var(--e2)">Chaîne d'énergie</div>
+      <div class="dc-desc">Transforme et achemine l'énergie de la source jusqu'à l'effecteur. Elle produit l'effet utile.</div>
+    </div>
+    <div class="dual-card dc-i">
+      <div class="dc-big">📡</div>
+      <div class="dc-title" style="color:var(--i2)">Chaîne d'information</div>
+      <div class="dc-desc">Collecte, traite et transmet les données pour piloter et contrôler la chaîne d'énergie.</div>
+    </div>
+  </div>
+
+  <!-- Schéma SVG -->
+  <div class="card">
+    <div class="card-label cl-n">Schéma d'ensemble</div>
+    <div style="overflow-x:auto;border-radius:var(--rad)">
+      <svg viewBox="0 0 760 210" xmlns="http://www.w3.org/2000/svg" style="min-width:540px;width:100%">
+        <defs>
+          <marker id="ae" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0,8 3,0 6" fill="rgba(245,158,11,.7)"/></marker>
+          <marker id="ai" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0,8 3,0 6" fill="rgba(14,165,233,.7)"/></marker>
+          <marker id="ac" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0,8 3,0 6" fill="rgba(100,100,120,.5)"/></marker>
+          <filter id="sh"><feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="rgba(0,0,0,.06)"/></filter>
+          <linearGradient id="ge" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#fde68a"/><stop offset="100%" stop-color="#fef3c7"/></linearGradient>
+          <linearGradient id="gi" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#e0f2fe"/><stop offset="100%" stop-color="#f0f9ff"/></linearGradient>
+        </defs>
+        <rect x="10" y="11" width="740" height="80" rx="12" fill="url(#ge)" stroke="rgba(245,158,11,.2)" stroke-width="1"/>
+        <rect x="10" y="109" width="740" height="80" rx="12" fill="url(#gi)" stroke="rgba(14,165,233,.18)" stroke-width="1"/>
+        <text x="20" y="26" font-size="7.5" fill="rgba(239,124,8,.7)" font-family="'Fira Code',monospace" letter-spacing="1.5" font-weight="500">CHAÎNE D'ÉNERGIE</text>
+        <text x="20" y="124" font-size="7.5" fill="rgba(2,132,199,.7)" font-family="'Fira Code',monospace" letter-spacing="1.5" font-weight="500">CHAÎNE D'INFORMATION</text>
+        <!-- E blocks -->
+        <g filter="url(#sh)"><rect x="22" y="30" width="106" height="50" rx="8" fill="white" stroke="rgba(245,158,11,.3)" stroke-width="1.5"/><text x="75" y="49" text-anchor="middle" font-size="7" fill="rgba(239,124,8,.6)" font-family="'Fira Code',monospace">ALIMENTER</text><text x="75" y="66" text-anchor="middle" font-size="12" fill="#2a2d3e" font-family="'Syne',sans-serif" font-weight="700">⚡ Alimenter</text></g>
+        <line x1="128" y1="55" x2="155" y2="55" stroke="rgba(245,158,11,.5)" stroke-width="1.5" marker-end="url(#ae)"/>
+        <g filter="url(#sh)"><rect x="155" y="30" width="110" height="50" rx="8" fill="white" stroke="rgba(245,158,11,.3)" stroke-width="1.5"/><text x="210" y="49" text-anchor="middle" font-size="7" fill="rgba(239,124,8,.6)" font-family="'Fira Code',monospace">DISTRIBUER</text><text x="210" y="66" text-anchor="middle" font-size="12" fill="#2a2d3e" font-family="'Syne',sans-serif" font-weight="700">🔀 Distribuer</text></g>
+        <line x1="265" y1="55" x2="292" y2="55" stroke="rgba(245,158,11,.5)" stroke-width="1.5" marker-end="url(#ae)"/>
+        <g filter="url(#sh)"><rect x="292" y="30" width="108" height="50" rx="8" fill="white" stroke="rgba(245,158,11,.3)" stroke-width="1.5"/><text x="346" y="49" text-anchor="middle" font-size="7" fill="rgba(239,124,8,.6)" font-family="'Fira Code',monospace">CONVERTIR</text><text x="346" y="66" text-anchor="middle" font-size="12" fill="#2a2d3e" font-family="'Syne',sans-serif" font-weight="700">⚙️ Convertir</text></g>
+        <line x1="400" y1="55" x2="428" y2="55" stroke="rgba(245,158,11,.5)" stroke-width="1.5" marker-end="url(#ae)"/>
+        <g filter="url(#sh)"><rect x="428" y="30" width="118" height="50" rx="8" fill="white" stroke="rgba(245,158,11,.3)" stroke-width="1.5"/><text x="487" y="49" text-anchor="middle" font-size="7" fill="rgba(239,124,8,.6)" font-family="'Fira Code',monospace">TRANSMETTRE</text><text x="487" y="66" text-anchor="middle" font-size="12" fill="#2a2d3e" font-family="'Syne',sans-serif" font-weight="700">🔩 Transmettre</text></g>
+        <line x1="546" y1="55" x2="574" y2="55" stroke="rgba(245,158,11,.5)" stroke-width="1.5" marker-end="url(#ae)"/>
+        <g filter="url(#sh)"><rect x="574" y="28" width="158" height="54" rx="8" fill="white" stroke="rgba(245,158,11,.5)" stroke-width="2"/><text x="653" y="48" text-anchor="middle" font-size="7" fill="rgba(239,124,8,.8)" font-family="'Fira Code',monospace">AGIR — EFFECTEUR</text><text x="653" y="66" text-anchor="middle" font-size="12" fill="#2a2d3e" font-family="'Syne',sans-serif" font-weight="700">🎯 Agir</text></g>
+        <!-- I blocks -->
+        <g filter="url(#sh)"><rect x="22" y="128" width="140" height="50" rx="8" fill="white" stroke="rgba(14,165,233,.28)" stroke-width="1.5"/><text x="92" y="147" text-anchor="middle" font-size="7" fill="rgba(2,132,199,.6)" font-family="'Fira Code',monospace">ACQUÉRIR</text><text x="92" y="164" text-anchor="middle" font-size="12" fill="#2a2d3e" font-family="'Syne',sans-serif" font-weight="700">📡 Acquérir</text></g>
+        <line x1="162" y1="153" x2="190" y2="153" stroke="rgba(14,165,233,.5)" stroke-width="1.5" marker-end="url(#ai)"/>
+        <g filter="url(#sh)"><rect x="190" y="128" width="200" height="50" rx="8" fill="white" stroke="rgba(14,165,233,.28)" stroke-width="1.5"/><text x="290" y="147" text-anchor="middle" font-size="7" fill="rgba(2,132,199,.6)" font-family="'Fira Code',monospace">TRAITER</text><text x="290" y="164" text-anchor="middle" font-size="12" fill="#2a2d3e" font-family="'Syne',sans-serif" font-weight="700">🖥️ Traiter</text></g>
+        <line x1="390" y1="153" x2="418" y2="153" stroke="rgba(14,165,233,.5)" stroke-width="1.5" marker-end="url(#ai)"/>
+        <g filter="url(#sh)"><rect x="418" y="128" width="158" height="50" rx="8" fill="white" stroke="rgba(14,165,233,.28)" stroke-width="1.5"/><text x="497" y="147" text-anchor="middle" font-size="7" fill="rgba(2,132,199,.6)" font-family="'Fira Code',monospace">COMMUNIQUER</text><text x="497" y="164" text-anchor="middle" font-size="12" fill="#2a2d3e" font-family="'Syne',sans-serif" font-weight="700">📤 Communiquer</text></g>
+        <!-- liaisons -->
+        <line x1="497" y1="128" x2="497" y2="96" stroke="rgba(100,100,150,.45)" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#ac)"/>
+        <line x1="497" y1="96" x2="346" y2="96" stroke="rgba(100,100,150,.45)" stroke-width="1.2" stroke-dasharray="4 3"/>
+        <line x1="346" y1="96" x2="346" y2="80" stroke="rgba(100,100,150,.45)" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#ac)"/>
+        <rect x="367" y="87" width="58" height="16" rx="5" fill="white" stroke="rgba(100,100,150,.18)"/>
+        <text x="396" y="99" text-anchor="middle" font-size="7.5" fill="rgba(100,100,150,.65)" font-family="'Fira Code',monospace">ordres</text>
+        <line x1="210" y1="80" x2="210" y2="128" stroke="rgba(100,100,150,.3)" stroke-width="1" stroke-dasharray="3 3" marker-end="url(#ac)"/>
+        <text x="218" y="108" font-size="7.5" fill="rgba(100,100,150,.5)" font-family="'Fira Code',monospace">état</text>
+      </svg>
+    </div>
+    <p style="font-size:12px;color:var(--mu);margin-top:.6rem">Les <strong>flèches pointillées</strong> montrent les échanges inter-chaînes : ordres envoyés par l'information vers l'énergie, retour d'état de l'énergie vers l'information.</p>
+  </div>
+
+  <div class="card">
+    <div class="card-label cl-n">Vocabulaire essentiel</div>
+    <div class="tbl">
+      <table>
+        <thead><tr><th>Terme</th><th>Rôle</th><th>Exemples</th></tr></thead>
+        <tbody>
+          <tr><td><span class="badge be">Actionneur</span></td><td>Convertit énergie → effet utile</td><td>Moteur, résistance, LED</td></tr>
+          <tr><td><span class="badge be">Pré-actionneur</span></td><td>Interface commande / actionneur</td><td>Contacteur, relais, variateur</td></tr>
+          <tr><td><span class="badge bi">Capteur</span></td><td>Grandeur physique → signal électrique</td><td>Thermostat, LDR, fin de course</td></tr>
+          <tr><td><span class="badge bi">Unité de traitement</span></td><td>Analyse et décide des actions</td><td>Arduino, API, Raspberry Pi</td></tr>
+          <tr><td><span class="badge bg">Effecteur</span></td><td>Produit l'action finale sur la matière</td><td>Roue, tambour, lame</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="nav-row">
+    <button class="nbtn" disabled>← Précédent</button>
+    <button class="nbtn ne" onclick="goTo(1)">Chaîne d'énergie →</button>
+  </div>
+</div>
+
+<!-- ══════════ SECTION 1 — ÉNERGIE ══════════ -->
+<div class="section" id="sec1">
+  <div class="hero">
+    <div class="hero-kicker"><div class="hero-dot hero-dot-e"></div>Chaîne d'énergie</div>
+    <h1 class="hero-title">La chaîne <span class="hl-e">d'énergie</span></h1>
+    <p class="hero-sub">Cinq fonctions enchaînées transforment et acheminent l'énergie jusqu'à l'effecteur.</p>
+  </div>
+
+  <div class="gband gband-e">
+    <div class="gband-deco">⚡</div>
+    <div class="card-label cl-e">Définition</div>
+    <div class="def">La <strong>chaîne d'énergie</strong> regroupe tous les composants qui permettent de <strong>transformer et transmettre l'énergie</strong> depuis la source jusqu'à l'effecteur qui produit l'action finale.</div>
+    <p style="font-size:14px;color:var(--ink2)">L'énergie entre sous une forme et ressort transformée pour produire un effet utile : mouvement, chaleur, lumière…</p>
+  </div>
+
+  <div class="card card-e">
+    <div class="card-label cl-e">Les 5 fonctions — clique pour explorer</div>
+    <div class="fn-grid" id="efng">
+      <div class="fn-card" onclick="showEFn(0,this)"><div class="fn-num fn-ne">Fn 1</div><div class="fn-ico">⚡</div><div class="fn-name">Alimenter</div><div class="fn-sub">Source d'énergie</div></div>
+      <div class="fn-card" onclick="showEFn(1,this)"><div class="fn-num fn-ne">Fn 2</div><div class="fn-ico">🔀</div><div class="fn-name">Distribuer</div><div class="fn-sub">Pré-actionneur</div></div>
+      <div class="fn-card" onclick="showEFn(2,this)"><div class="fn-num fn-ne">Fn 3</div><div class="fn-ico">⚙️</div><div class="fn-name">Convertir</div><div class="fn-sub">Actionneur</div></div>
+      <div class="fn-card" onclick="showEFn(3,this)"><div class="fn-num fn-ne">Fn 4</div><div class="fn-ico">🔩</div><div class="fn-name">Transmettre</div><div class="fn-sub">Transmetteur</div></div>
+      <div class="fn-card" onclick="showEFn(4,this)"><div class="fn-num fn-ne">Fn 5</div><div class="fn-ico">🎯</div><div class="fn-name">Agir</div><div class="fn-sub">Effecteur</div></div>
+    </div>
+    <div class="ipanel" id="efnp"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-label cl-e">Détail de chaque fonction</div>
+    <div class="tabs" id="etabs">
+      <button class="tab t-e" onclick="showETab(0,this)">⚡ Alimenter</button>
+      <button class="tab" onclick="showETab(1,this)">🔀 Distribuer</button>
+      <button class="tab" onclick="showETab(2,this)">⚙️ Convertir</button>
+      <button class="tab" onclick="showETab(3,this)">🔩 Transmettre</button>
+      <button class="tab" onclick="showETab(4,this)">🎯 Agir</button>
+    </div>
+    <div id="etabbody"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-label cl-e">Composants réels</div>
+    <div class="ig">
+      <div class="ic"><div class="ii">🔋</div><div class="in" style="color:var(--e2)">Alimenter</div><div class="id">Batterie, pile, secteur 230V, panneau solaire</div></div>
+      <div class="ic"><div class="ii">⏩</div><div class="in" style="color:var(--e2)">Distribuer</div><div class="id">Contacteur, relais, variateur de vitesse</div></div>
+      <div class="ic"><div class="ii">🔌</div><div class="in" style="color:var(--e2)">Convertir</div><div class="id">Moteur électrique, résistance, LED, haut-parleur</div></div>
+      <div class="ic"><div class="ii">⚙️</div><div class="in" style="color:var(--e2)">Transmettre</div><div class="id">Engrenage, courroie, réducteur, bielle-manivelle</div></div>
+      <div class="ic"><div class="ii">🎯</div><div class="in" style="color:var(--e2)">Agir</div><div class="id">Roue, tambour, lame de scie, hélice, bras robot</div></div>
+    </div>
+  </div>
+
+  <div class="nav-row">
+    <button class="nbtn" onclick="goTo(0)">← Introduction</button>
+    <button class="nbtn ni" onclick="goTo(2)">Chaîne d'information →</button>
+  </div>
+</div>
+
+<!-- ══════════ SECTION 2 — INFO ══════════ -->
+<div class="section" id="sec2">
+  <div class="hero">
+    <div class="hero-kicker"><div class="hero-dot hero-dot-i"></div>Chaîne d'information</div>
+    <h1 class="hero-title">La chaîne <span class="hl-i">d'information</span></h1>
+    <p class="hero-sub">Trois fonctions collectent, analysent et transmettent les données pour piloter le système.</p>
+  </div>
+
+  <div class="gband gband-i">
+    <div class="gband-deco">📡</div>
+    <div class="card-label cl-i">Définition</div>
+    <div class="def def-i">La <strong>chaîne d'information</strong> collecte des données sur l'état du système, les traite dans une unité de traitement, puis envoie des <strong>ordres</strong> à la chaîne d'énergie et des informations à l'utilisateur.</div>
+    <p style="font-size:14px;color:var(--ink2)">Sans chaîne d'information, le système est "aveugle" et ne peut pas s'adapter à son environnement.</p>
+  </div>
+
+  <div class="card card-i">
+    <div class="card-label cl-i">Les 3 fonctions — clique pour explorer</div>
+    <div class="fn-grid" id="ifng">
+      <div class="fn-card" onclick="showIFn(0,this)"><div class="fn-num fn-ni">Fn 1</div><div class="fn-ico">📡</div><div class="fn-name">Acquérir</div><div class="fn-sub">Capteurs</div></div>
+      <div class="fn-card" onclick="showIFn(1,this)"><div class="fn-num fn-ni">Fn 2</div><div class="fn-ico">🖥️</div><div class="fn-name">Traiter</div><div class="fn-sub">Microcontrôleur</div></div>
+      <div class="fn-card" onclick="showIFn(2,this)"><div class="fn-num fn-ni">Fn 3</div><div class="fn-ico">📤</div><div class="fn-name">Communiquer</div><div class="fn-sub">Interfaces E/S</div></div>
+    </div>
+    <div class="ipanel" id="ifnp"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-label cl-i">Détail de chaque fonction</div>
+    <div class="tabs" id="itabs">
+      <button class="tab t-i" onclick="showITab(0,this)">📡 Acquérir</button>
+      <button class="tab" onclick="showITab(1,this)">🖥️ Traiter</button>
+      <button class="tab" onclick="showITab(2,this)">📤 Communiquer</button>
+    </div>
+    <div id="itabbody"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-label cl-i">Types de capteurs courants</div>
+    <div class="tbl">
+      <table>
+        <thead><tr><th>Capteur</th><th>Mesure</th><th>Application</th></tr></thead>
+        <tbody>
+          <tr><td>🌡️ Thermistance NTC</td><td>Température</td><td>Lave-linge, four, frigo</td></tr>
+          <tr><td>💡 LDR (photorésistance)</td><td>Luminosité</td><td>Éclairage automatique</td></tr>
+          <tr><td>🔵 Fin de course</td><td>Position / contact</td><td>Machine-outil, lave-vaisselle</td></tr>
+          <tr><td>📏 Codeur incrémental</td><td>Vitesse / angle</td><td>Robot, imprimante 3D</td></tr>
+          <tr><td>🔊 Microphone</td><td>Son / vibration</td><td>Assistant vocal, alarme</td></tr>
+          <tr><td>📡 LIDAR / ultrason</td><td>Distance</td><td>Robot aspirateur, voiture auto</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="nav-row">
+    <button class="nbtn" onclick="goTo(1)">← Chaîne d'énergie</button>
+    <button class="nbtn ng" onclick="goTo(3)">Exemples concrets →</button>
+  </div>
+</div>
+
+<!-- ══════════ SECTION 3 — EXEMPLES ══════════ -->
+<div class="section" id="sec3">
+  <div class="hero">
+    <div class="hero-kicker"><div class="hero-dot hero-dot-g"></div>Applications réelles</div>
+    <h1 class="hero-title">Exemples <span class="hl-e">concrets</span></h1>
+    <p class="hero-sub">Clique sur chaque composant pour découvrir son rôle dans la chaîne.</p>
+  </div>
+
+  <div class="tabs" id="systabs">
+    <button class="tab t-e" onclick="showSys(0,this)">🧺 Lave-linge</button>
+    <button class="tab" onclick="showSys(1,this)">🤖 Robot aspirateur</button>
+    <button class="tab" onclick="showSys(2,this)">⚡ Vélo électrique</button>
+  </div>
+  <div id="syscontent"></div>
+
+  <div class="nav-row">
+    <button class="nbtn" onclick="goTo(2)">← Chaîne d'info</button>
+    <button class="nbtn ng" onclick="goTo(4)">Exercices →</button>
+  </div>
+</div>
+
+<!-- ══════════ SECTION 4 — EXERCICES ══════════ -->
+<div class="section" id="sec4">
+  <div class="hero">
+    <div class="hero-kicker"><div class="hero-dot hero-dot-g"></div>Évaluation</div>
+    <h1 class="hero-title">Teste tes <span class="hl-i">connaissances</span></h1>
+    <p class="hero-sub">13 exercices variés — QCM, mémory, chrono, chasse aux erreurs, scénarios de panne… de quoi occuper toute l'heure !</p>
+  </div>
+
+  <div class="sec-lbl"><span style="background:var(--g3);color:#059669;font-family:var(--fm);font-size:9.5px;letter-spacing:.08em;padding:4px 12px;border-radius:999px;font-weight:400;text-transform:uppercase">Exercice 1</span> QCM — 6 questions</div>
+  <div id="qcmwrap"></div>
+  <div class="qsc" id="qscore"></div>
+
+  <div class="sec-lbl"><span style="background:var(--g3);color:#059669;font-family:var(--fm);font-size:9.5px;letter-spacing:.08em;padding:4px 12px;border-radius:999px;font-weight:400;text-transform:uppercase">Exercice 2</span> Glisser-déposer</div>
+  <div class="card card-g">
+    <div class="card-label cl-g">Classe chaque composant dans la bonne chaîne</div>
+    <div class="dpool" id="dpool"></div>
+    <div class="dzones">
+      <div class="dzone" id="dze" ondragover="dover(event,'e')" ondragleave="dleave(event,'e')" ondrop="ddrop(event,'e')"><div class="dzt" style="color:var(--e2)">⚡ Chaîne d'énergie</div><div class="dpl" id="dpe"></div></div>
+      <div class="dzone" id="dzi" ondragover="dover(event,'i')" ondragleave="dleave(event,'i')" ondrop="ddrop(event,'i')"><div class="dzt" style="color:var(--i2)">📡 Chaîne d'information</div><div class="dpl" id="dpi"></div></div>
+    </div>
+    <div class="dres" id="dres"></div>
+    <button class="rst-btn" onclick="initDnd()">↺ Recommencer</button>
+  </div>
+
+  <div class="sec-lbl"><span style="background:var(--g3);color:#059669;font-family:var(--fm);font-size:9.5px;letter-spacing:.08em;padding:4px 12px;border-radius:999px;font-weight:400;text-transform:uppercase">Exercice 3</span> Reconstituer la chaîne d'énergie</div>
+  <div class="card card-e">
+    <div class="card-label cl-e">Lave-linge — Clique dans le bon ordre</div>
+    <div class="brow" id="b1s"></div>
+    <div class="bch" id="b1c"></div>
+    <div class="ipanel" id="b1fb"></div>
+    <button class="rst-btn" onclick="initB1()">↺ Recommencer</button>
+  </div>
+
+  <div class="sec-lbl"><span style="background:var(--g3);color:#059669;font-family:var(--fm);font-size:9.5px;letter-spacing:.08em;padding:4px 12px;border-radius:999px;font-weight:400;text-transform:uppercase">Exercice 4</span> Reconstituer la chaîne d'information</div>
+  <div class="card card-i">
+    <div class="card-label cl-i">Robot aspirateur — Clique dans le bon ordre</div>
+    <div class="brow" id="b2s"></div>
+    <div class="bch" id="b2c"></div>
+    <div class="ipanel" id="b2fb"></div>
+    <button class="rst-btn" onclick="initB2()">↺ Recommencer</button>
+  </div>
+
+
+  <!-- ═══ EX 5 — MEMORY ═══ -->
+  <div class="sec-lbl"><span style="background:var(--e3);color:var(--e2);font-family:var(--fm);font-size:9.5px;letter-spacing:.08em;padding:4px 12px;border-radius:999px;font-weight:400;text-transform:uppercase">Exercice 5</span> Jeu de mémoire — Retrouve les paires</div>
+  <div class="card">
+    <div class="card-label cl-e">Retourne les cartes pour associer chaque composant à sa fonction</div>
+    <div class="mem-stats">
+      <div class="mstat"><div class="mstat-val" id="mem-pairs">0/8</div><div class="mstat-lbl">Paires</div></div>
+      <div class="mstat"><div class="mstat-val" id="mem-moves">0</div><div class="mstat-lbl">Tentatives</div></div>
+      <div class="mstat"><div class="mstat-val" id="mem-time">0:00</div><div class="mstat-lbl">Temps</div></div>
+    </div>
+    <div class="mem-grid" id="mem-grid"></div>
+    <div class="ipanel" id="mem-fb"></div>
+    <button class="rst-btn" onclick="initMem()">↺ Recommencer</button>
+  </div>
+
+  <!-- ═══ EX 6 — VRAI/FAUX ═══ -->
+  <div class="sec-lbl"><span style="background:var(--i3);color:var(--i2);font-family:var(--fm);font-size:9.5px;letter-spacing:.08em;padding:4px 12px;border-radius:999px;font-weight:400;text-transform:uppercase">Exercice 6</span> Vrai ou Faux — 20 affirmations</div>
+  <div class="card card-i">
+    <div class="card-label cl-i">Juste ou faux ? Réponds sans hésiter !</div>
+    <div class="vf-wrap" id="vf-wrap"></div>
+    <div class="vf-scoreboard" id="vf-score"></div>
+    <button class="rst-btn" onclick="initVF()">↺ Recommencer</button>
+  </div>
+
+  <!-- ═══ EX 7 — TEXTE À TROUS ═══ -->
+  <div class="sec-lbl"><span style="background:var(--g3);color:#059669;font-family:var(--fm);font-size:9.5px;letter-spacing:.08em;padding:4px 12px;border-radius:999px;font-weight:400;text-transform:uppercase">Exercice 7</span> Texte à trous — Le robot aspirateur</div>
+  <div class="card card-g">
+    <div class="card-label cl-g">Clique sur un mot dans la liste, puis sur le trou à remplir</div>
+    <div class="blank-choices" id="trou-choices"></div>
+    <div class="blank-text" id="trou-text"></div>
+    <div class="ipanel" id="trou-fb"></div>
+    <button class="rst-btn" onclick="initTrou()">↺ Recommencer</button>
+  </div>
+
+  <!-- ═══ EX 8 — SYSTÈME MYSTÈRE ═══ -->
+  <div class="sec-lbl"><span style="background:var(--e3);color:var(--e2);font-family:var(--fm);font-size:9.5px;letter-spacing:.08em;padding:4px 12px;border-radius:999px;font-weight:400;text-transform:uppercase">Exercice 8</span> Système mystère — Identifie le système !</div>
+  <div class="card">
+    <div class="card-label cl-n">Lis les indices et trouve de quel système il s'agit</div>
+    <div class="myst-progress" id="myst-prog"></div>
+    <div id="myst-wrap"></div>
+  </div>
+
+  <!-- ═══ EX 9 — CHASSE AUX ERREURS ═══ -->
+  <div class="sec-lbl"><span style="background:var(--r3);color:var(--r);font-family:var(--fm);font-size:9.5px;letter-spacing:.08em;padding:4px 12px;border-radius:999px;font-weight:400;text-transform:uppercase">Exercice 9</span> Chasse aux erreurs — Trouve l'intrus !</div>
+  <div class="card">
+    <div class="card-label cl-n">Une chaîne contient un composant mal placé — clique dessus pour le corriger</div>
+    <div id="err-wrap"></div>
+  </div>
+
+  <!-- ═══ EX 10 — SCÉNARIOS ═══ -->
+  <div class="sec-lbl"><span style="background:linear-gradient(135deg,var(--e3),var(--i3));color:var(--ink2);font-family:var(--fm);font-size:9.5px;letter-spacing:.08em;padding:4px 12px;border-radius:999px;font-weight:400;text-transform:uppercase">Exercice 10</span> Scénarios de panne — Diagnostique le système !</div>
+  <div class="card">
+    <div class="card-label cl-n">Un système tombe en panne. Analyse le problème et trouve la cause</div>
+    <div id="panne-wrap"></div>
+  </div>
+
+
+  <!-- ═══ EX 11 — CONSTRUIS TON SYSTÈME ═══ -->
+  <div class="sec-lbl"><span style="background:linear-gradient(135deg,var(--e3),#fde68a);color:var(--e2);font-family:var(--fm);font-size:9.5px;letter-spacing:.08em;padding:4px 12px;border-radius:999px;font-weight:400;text-transform:uppercase">Exercice 11</span> Construis ton système — Le lave-vaisselle</div>
+  <div class="card" style="border-top:3px solid;border-image:linear-gradient(90deg,var(--e),var(--i)) 1">
+    <div class="card-label cl-n">Choisis le bon composant pour chaque fonction de la chaîne</div>
+    <p style="font-size:13.5px;color:var(--mu);margin-bottom:1rem">Lis le rôle de chaque fonction et sélectionne le bon composant parmi les propositions.</p>
+    <div id="sys-build-wrap"></div>
+    <div class="ipanel" id="sys-build-fb"></div>
+    <button class="rst-btn" onclick="initSysBuild()">↺ Recommencer</button>
+  </div>
+
+  <!-- ═══ EX 12 — QUI SUIS-JE ? ═══ -->
+  <div class="sec-lbl"><span style="background:var(--i3);color:var(--i2);font-family:var(--fm);font-size:9.5px;letter-spacing:.08em;padding:4px 12px;border-radius:999px;font-weight:400;text-transform:uppercase">Exercice 12</span> Qui suis-je ? — Devinettes</div>
+  <div class="card card-i">
+    <div class="card-label cl-i">Lis la devinette et trouve le composant</div>
+    <div id="riddle-wrap"></div>
+  </div>
+
+  <!-- ═══ EX 13 — SPRINT CHRONO ═══ -->
+  <div class="sec-lbl"><span style="background:linear-gradient(135deg,#fee2e2,#fca5a5);color:var(--r);font-family:var(--fm);font-size:9.5px;letter-spacing:.08em;padding:4px 12px;border-radius:999px;font-weight:400;text-transform:uppercase">Exercice 13</span> Sprint chrono ⏱️ — 90 secondes !</div>
+  <div class="card" style="background:linear-gradient(135deg,#0f0c29,#302b63,#24243e);border:none;color:#fff;border-radius:20px">
+    <div id="sprint-wrap">
+      <div style="text-align:center;padding:1.5rem 0">
+        <div style="font-size:3rem;margin-bottom:.5rem">⏱️</div>
+        <div style="font-family:var(--fd);font-size:1.4rem;font-weight:800;margin-bottom:.35rem">Sprint chrono</div>
+        <p style="color:rgba(255,255,255,.6);margin-bottom:1.25rem">Réponds à un maximum de questions en 90 secondes !</p>
+        <button onclick="startSprint()" style="background:linear-gradient(135deg,var(--e),var(--e2));border:none;border-radius:999px;padding:14px 36px;font-family:var(--fd);font-size:15px;font-weight:800;color:#fff;cursor:pointer;box-shadow:0 4px 20px rgba(245,158,11,.4)">🚀 Lancer le sprint !</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="nav-row">
+    <button class="nbtn" onclick="goTo(3)">← Exemples</button>
+    <button class="nbtn ne" onclick="goTo(0)">↺ Tout recommencer</button>
+  </div>
+</div>
+
+</div><!-- /page -->
+
+<script>
+// ── NAV ──
+let vis=new Set([0]);
+const PC={0:'cur-n',1:'cur-e',2:'cur-i',3:'cur-g',4:'cur-g'};
+const PP={0:'p-act',1:'p-e',2:'p-i',3:'p-g',4:'p-g'};
+function goTo(n){
+  document.querySelectorAll('.section').forEach((s,i)=>s.classList.toggle('active',i===n));
+  for(let i=0;i<5;i++){
+    const p=document.getElementById('pill'+i),d=document.getElementById('pd'+i);
+    p.className='pill';d.className='pdot';
+    if(i===n){p.classList.add(PP[i]);d.classList.add(PC[i]);}
+    else if(vis.has(i)){p.classList.add('p-act');d.classList.add('done');}
+  }
+  vis.add(n);
+  document.getElementById('ptxt').textContent=vis.size+'/5';
+  window.scrollTo({top:0,behavior:'smooth'});
+  if(n===1&&!document.getElementById('etabbody').dataset.init)initE();
+  if(n===2&&!document.getElementById('itabbody').dataset.init)initI();
+  if(n===3&&!document.getElementById('syscontent').dataset.init)initSys();
+  if(n===4&&!document.getElementById('qcmwrap').dataset.init){initQcm();initDnd();initB1();initB2();initMem();initVF();initTrou();initMyst();initErr();initPanne();initSysBuild();initRiddle();}
+}
+
+// ── SECTION 1 ──
+const EFN=[
+  {t:'⚡ Alimenter — la source d\'énergie',c:'var(--e2)',tx:'La source fournit l\'énergie initiale. Peut être <strong>électrique</strong> (secteur 230V, batterie), <strong>thermique</strong> (gaz), <strong>mécanique</strong> (ressort, pédale) ou <strong>hydraulique</strong>. Le choix conditionne toute la conception : tension, autonomie, sécurité.'},
+  {t:'🔀 Distribuer — le pré-actionneur',c:'var(--e2)',tx:'Reçoit les <strong>ordres de la chaîne d\'information</strong> et distribue ou coupe l\'énergie vers l\'actionneur. Exemples : <strong>contacteur</strong> (moteur ON/OFF), <strong>relais</strong> (isolation commande/puissance), <strong>variateur</strong> (réglage vitesse).'},
+  {t:'⚙️ Convertir — l\'actionneur',c:'var(--e2)',tx:'Transforme une forme d\'énergie en une autre. Exemples : <strong>moteur</strong> (électrique→rotation), <strong>résistance</strong> (électrique→chaleur), <strong>LED</strong> (électrique→lumière). ⚠️ La conversion n\'est jamais parfaite : pertes thermiques, bruit, vibrations.'},
+  {t:'🔩 Transmettre — les transmetteurs',c:'var(--e2)',tx:'Acheminent l\'énergie mécanique en adaptant vitesse, couple ou sens. Exemples : <strong>engrenages</strong>, <strong>courroie</strong>, <strong>réducteur</strong> (↓ vitesse, ↑ couple), <strong>bielle-manivelle</strong> (rotation→translation). 💡 Pense au pédalier d\'un vélo !'},
+  {t:'🎯 Agir — l\'effecteur',c:'var(--am)',tx:'Produit l\'<strong>effet utile final</strong>. Exemples : <strong>roue</strong> (déplacer), <strong>tambour</strong> (laver), <strong>lame</strong> (couper), <strong>hélice</strong> (voler). C\'est lui qui justifie toute la chaîne ! L\'effet peut être un déplacement, une transformation, un échauffement…'}
+];
+const ETBD=[
+  '<p style="font-size:14px;color:var(--ink2);line-height:1.85"><strong style="color:var(--e2)">Rôle :</strong> fournir l\'énergie nécessaire.<br><br>Types : <strong>Électrique</strong> (230V, batterie, pile, solaire) · <strong>Thermique</strong> (gaz, fioul) · <strong>Mécanique</strong> (ressort, pédale) · <strong>Hydraulique/Pneumatique</strong> (pompe, compresseur)<br><br>💡 Le choix de l\'alimentation conditionne la conception : tension, autonomie, sécurité électrique.</p>',
+  '<p style="font-size:14px;color:var(--ink2);line-height:1.85"><strong style="color:var(--e2)">Rôle :</strong> moduler et répartir l\'énergie selon les ordres reçus.<br><br>Le <strong>pré-actionneur</strong> fait l\'interface entre commande (faible puissance) et actionneur :<br>• <strong>Contacteur</strong> : moteur ON/OFF<br>• <strong>Relais</strong> : isolation commande/puissance<br>• <strong>Variateur de vitesse</strong> : règle la vitesse<br>• <strong>Distributeur hydraulique</strong> : dirige l\'huile</p>',
+  '<p style="font-size:14px;color:var(--ink2);line-height:1.85"><strong style="color:var(--e2)">Rôle :</strong> transformer une forme d\'énergie en une autre.<br><br>L\'<strong>actionneur</strong> :<br>• <strong>Moteur électrique</strong> : électrique → rotation<br>• <strong>Résistance</strong> : électrique → chaleur<br>• <strong>LED / lampe</strong> : électrique → lumière<br>• <strong>Haut-parleur</strong> : électrique → son<br><br>⚠️ Rendement toujours &lt; 100% — il y a toujours des pertes.</p>',
+  '<p style="font-size:14px;color:var(--ink2);line-height:1.85"><strong style="color:var(--e2)">Rôle :</strong> acheminer l\'énergie mécanique en adaptant ses caractéristiques.<br><br>• <strong>Engrenages</strong> : changer vitesse et couple<br>• <strong>Courroie / chaîne</strong> : transmission à distance<br>• <strong>Réducteur</strong> : ↓ vitesse, ↑ couple<br>• <strong>Bielle-manivelle</strong> : rotation → translation<br><br>💡 Le vélo utilise chaîne + pignons pour adapter la vitesse !</p>',
+  '<p style="font-size:14px;color:var(--ink2);line-height:1.85"><strong style="color:var(--am)">Rôle :</strong> produire l\'effet utile final.<br><br>L\'<strong>effecteur</strong> :<br>• <strong>Roue motrice</strong> → déplacer le véhicule<br>• <strong>Tambour</strong> → brasser et laver le linge<br>• <strong>Lame de scie</strong> → couper le bois<br>• <strong>Hélice de drone</strong> → générer une portance<br><br>✅ L\'effet peut être un déplacement, une transformation, un échauffement ou un son.</p>'
+];
+function initE(){document.getElementById('etabbody').dataset.init='1';showETab(0,document.querySelector('#etabs .tab'));}
+function showETab(i,btn){document.getElementById('etabbody').innerHTML='<div style="padding:.4rem 0">'+ETBD[i]+'</div>';document.querySelectorAll('#etabs .tab').forEach(b=>b.className='tab');if(btn)btn.className='tab t-e';}
+function showEFn(i,card){document.querySelectorAll('#efng .fn-card').forEach(c=>c.classList.remove('sel-e','sel-i'));card.classList.add('sel-e');const f=EFN[i],p=document.getElementById('efnp');p.className='ipanel show';p.style.borderColor=f.c;p.innerHTML='<div class="ip-head" style="color:'+f.c+'">'+f.t+'</div>'+f.tx;}
+
+// ── SECTION 2 ──
+const IFN=[
+  {t:'📡 Acquérir — les capteurs',c:'var(--i2)',tx:'Les capteurs transforment une grandeur physique en <strong>signal électrique exploitable</strong>. Sans eux, le système est aveugle. Exemples : thermostat NTC → température, fin de course → position, LIDAR → distance.'},
+  {t:'🖥️ Traiter — le cerveau du système',c:'var(--i2)',tx:'L\'unité de traitement <strong>analyse les informations</strong> et <strong>décide des actions</strong>. Programme type : <em>SI [capteur déclenché] ALORS [ordre moteur]</em>. Types : Arduino, Raspberry Pi, API industriel (PLC).'},
+  {t:'📤 Communiquer — les interfaces',c:'var(--i2)',tx:'Communication dans <strong>deux directions</strong> : → chaîne d\'énergie (ordres aux pré-actionneurs) ET → utilisateur (affichage, alertes). Interfaces : LCD, LED, buzzer, Wi-Fi, Bluetooth. L\'appli smartphone = exemple parfait !'}
+];
+const ITBD=[
+  '<p style="font-size:14px;color:var(--ink2);line-height:1.85"><strong style="color:var(--i2)">Rôle :</strong> collecter des informations sur l\'état du système.<br><br>Les <strong>capteurs</strong> :<br>• Capteur de température → signal 0-5V proportionnel<br>• Fin de course → signal tout-ou-rien<br>• Codeur → impulsions pour compter les tours<br>• LIDAR → mesure de distance par laser<br><br>💡 Sans capteur, le système ne peut pas s\'adapter à son environnement !</p>',
+  '<p style="font-size:14px;color:var(--ink2);line-height:1.85"><strong style="color:var(--i2)">Rôle :</strong> analyser et décider.<br><br>L\'<strong>unité de traitement</strong> :<br>• <strong>Microcontrôleur</strong> (Arduino, STM32) : embarqué<br>• <strong>API / PLC</strong> (Siemens) : machines industrielles<br>• <strong>Raspberry Pi</strong> : systèmes complexes<br><br>Exemple : <code style="background:var(--bg2);padding:2px 6px;border-radius:4px;font-family:var(--fm);font-size:12px">SI temp > 60°C ALORS résistance OFF</code></p>',
+  '<p style="font-size:14px;color:var(--ink2);line-height:1.85"><strong style="color:var(--i2)">Rôle :</strong> transmettre ordres et informations.<br><br>Deux directions :<br>• <strong>→ Chaîne d\'énergie</strong> : ordres aux pré-actionneurs<br>• <strong>→ Utilisateur</strong> : état, alertes, résultats<br><br>Protocoles : bus CAN/I²C/SPI pour les réseaux internes, Wi-Fi/Bluetooth pour l\'IoT<br><br>💡 Application smartphone = interface de communication entre l\'utilisateur et le système !</p>'
+];
+function initI(){document.getElementById('itabbody').dataset.init='1';showITab(0,document.querySelector('#itabs .tab'));}
+function showITab(i,btn){document.getElementById('itabbody').innerHTML='<div style="padding:.4rem 0">'+ITBD[i]+'</div>';document.querySelectorAll('#itabs .tab').forEach(b=>b.className='tab');if(btn)btn.className='tab t-i';}
+function showIFn(i,card){document.querySelectorAll('#ifng .fn-card').forEach(c=>c.classList.remove('sel-e','sel-i'));card.classList.add('sel-i');const f=IFN[i],p=document.getElementById('ifnp');p.className='ipanel show';p.style.borderColor=f.c;p.innerHTML='<div class="ip-head" style="color:'+f.c+'">'+f.t+'</div>'+f.tx;}
+
+// ── SECTION 3 ──
+const SYS=[
+  {nm:'Lave-linge',desc:'Système automatisé classique — clique sur chaque composant.',
+   e:[{k:'l1',i:'🔌',f:'Alimenter',n:'Secteur 230V'},{k:'l2',i:'⏩',f:'Distribuer',n:'Contacteur'},{k:'l3',i:'⚙️',f:'Convertir',n:'Moteur async.'},{k:'l4',i:'🔩',f:'Transmettre',n:'Courroie'},{k:'l5',i:'🎯',f:'Agir',n:'Tambour'}],
+   inf:[{k:'l6',i:'🌡️',f:'Acquérir',n:'Thermostat NTC'},{k:'l7',i:'🖥️',f:'Traiter',n:'Carte électronique'},{k:'l8',i:'📤',f:'Communiquer',n:'Afficheur + relais'}],
+   nfo:{l1:{c:'var(--e2)',t:'⚡ Alimenter — Secteur 230V. Énergie du réseau (230V / 50Hz) protégée par un fusible. Source de toutes les fonctions du lave-linge.'},l2:{c:'var(--e2)',t:'🔀 Distribuer — Contacteur moteur. Reçoit l\'ordre de la carte et alimente ou coupe le moteur. Supporte des courants bien plus élevés que le microcontrôleur.'},l3:{c:'var(--e2)',t:'⚙️ Convertir — Moteur asynchrone. Rotation : 40 tr/min en lavage, jusqu\'à 1400 tr/min en essorage !'},l4:{c:'var(--e2)',t:'🔩 Transmettre — Poulie et courroie. Transmettent la rotation du moteur au tambour, réduisent les vibrations et adaptent la vitesse.'},l5:{c:'var(--e2)',t:'🎯 Agir — Tambour. L\'effecteur : brasse le linge dans l\'eau savonneuse pour produire l\'effet utile.'},l6:{c:'var(--i2)',t:'📡 Acquérir — Thermostat NTC. Mesure la température de l\'eau et envoie un signal à la carte électronique.'},l7:{c:'var(--i2)',t:'🖥️ Traiter — Carte électronique. Le cerveau : exécute le programme, contrôle température, durées, vitesses.'},l8:{c:'var(--i2)',t:'📤 Communiquer — Afficheur + relais. Affiche le programme ET envoie les ordres aux pré-actionneurs.'}}},
+  {nm:'Robot aspirateur',desc:'Système embarqué autonome avec navigation intelligente.',
+   e:[{k:'r1',i:'🔋',f:'Alimenter',n:'Batterie Li-Ion'},{k:'r2',i:'⏩',f:'Distribuer',n:'Ponts en H'},{k:'r3',i:'⚙️',f:'Convertir',n:'Moteurs DC'},{k:'r4',i:'🔩',f:'Transmettre',n:'Réducteurs'},{k:'r5',i:'🎯',f:'Agir',n:'Roues + brosse'}],
+   inf:[{k:'r6',i:'📡',f:'Acquérir',n:'LIDAR + IR'},{k:'r7',i:'🖥️',f:'Traiter',n:'MCU ARM'},{k:'r8',i:'📤',f:'Communiquer',n:'Wi-Fi + App'}],
+   nfo:{r1:{c:'var(--e2)',t:'🔋 Alimenter — Batterie Li-Ion 14,4V. Le robot se redocke automatiquement quand la batterie est faible.'},r2:{c:'var(--e2)',t:'🔀 Distribuer — Ponts en H. Commandent la vitesse et le sens de chaque roue indépendamment.'},r3:{c:'var(--e2)',t:'⚙️ Convertir — Moteurs DC brushless. Deux moteurs de propulsion + moteur brosse aspirante.'},r4:{c:'var(--e2)',t:'🔩 Transmettre — Réducteurs planétaires. Réduisent la vitesse, multiplient le couple pour franchir les obstacles.'},r5:{c:'var(--e2)',t:'🎯 Agir — Roues + brosse aspirante. Déplacent le robot et aspirent les poussières. Double effecteur !'},r6:{c:'var(--i2)',t:'📡 Acquérir — LIDAR + capteurs IR. Le laser à 360° cartographie la pièce. Les IR détectent obstacles et bords de marches.'},r7:{c:'var(--i2)',t:'🖥️ Traiter — Microcontrôleur ARM. Exécute l\'algorithme SLAM, planifie le trajet, gère les obstacles.'},r8:{c:'var(--i2)',t:'📤 Communiquer — Wi-Fi + App. Pilotage à distance, carte de la pièce, programmation horaire.'}}},
+  {nm:'Vélo électrique',desc:'Le VAE combine effort humain et assistance électrique.',
+   e:[{k:'v1',i:'🔋',f:'Alimenter',n:'Batterie 36V'},{k:'v2',i:'⏩',f:'Distribuer',n:'Contrôleur BLDC'},{k:'v3',i:'⚙️',f:'Convertir',n:'Moteur 250W'},{k:'v4',i:'🔩',f:'Transmettre',n:'Pédalier + chaîne'},{k:'v5',i:'🎯',f:'Agir',n:'Roue motrice'}],
+   inf:[{k:'v6',i:'📡',f:'Acquérir',n:'Capteur de couple'},{k:'v7',i:'🖥️',f:'Traiter',n:'Calculateur'},{k:'v8',i:'📤',f:'Communiquer',n:'Afficheur LCD'}],
+   nfo:{v1:{c:'var(--e2)',t:'🔋 Alimenter — Batterie 36V Li-Ion. Autonomie 50-100 km selon l\'assistance. Recharge en 3-5h.'},v2:{c:'var(--e2)',t:'🔀 Distribuer — Contrôleur BLDC. Régule la puissance selon le niveau d\'assistance demandé.'},v3:{c:'var(--e2)',t:'⚙️ Convertir — Moteur brushless 250W. Intégré au moyeu. Limité à 25 km/h (réglementation).'},v4:{c:'var(--e2)',t:'🔩 Transmettre — Pédalier, cassette et chaîne. Combinent effort musculaire et assistance électrique.'},v5:{c:'var(--e2)',t:'🎯 Agir — Roue arrière. Propulse le vélo grâce à la combinaison des deux sources de puissance.'},v6:{c:'var(--i2)',t:'📡 Acquérir — Capteur de couple. Mesure l\'effort sur les pédales pour une assistance proportionnelle et naturelle.'},v7:{c:'var(--i2)',t:'🖥️ Traiter — Calculateur. Calcule la puissance optimale selon le niveau (Eco/Normal/Sport) et limite à 25 km/h.'},v8:{c:'var(--i2)',t:'📤 Communiquer — Afficheur LCD + BT. Vitesse, distance, autonomie. Connexion app smartphone.'}}}
+];
+let cs=0;
+function initSys(){document.getElementById('syscontent').dataset.init='1';showSys(0,document.querySelector('#systabs .tab'));}
+function showSys(i,btn){
+  cs=i;const s=SYS[i];
+  document.querySelectorAll('#systabs .tab').forEach(b=>b.className='tab');if(btn)btn.className='tab t-e';
+  const mk=(items,type)=>items.map((c,idx)=>`${idx>0?'<div class="sarr">→</div>':''}<div class="sc" onclick="showSnfo('${c.k}')"><div class="sci">${c.i}</div><div class="scf" style="color:${type==='e'?'var(--e2)':'var(--i2)'}">${c.f}</div><div class="scn">${c.n}</div></div>`).join('');
+  document.getElementById('syscontent').innerHTML=`<div class="card"><p style="font-size:14px;color:var(--mu);margin-bottom:1.5rem">${s.desc}</p><div style="margin-bottom:1.25rem"><div class="card-label cl-e" style="margin-bottom:.65rem">Chaîne d'énergie</div><div class="srow">${mk(s.e,'e')}</div></div><div style="border-top:1px solid var(--brd);padding-top:1.25rem"><div class="card-label cl-i" style="margin-bottom:.65rem">Chaîne d'information</div><div class="srow">${mk(s.inf,'i')}</div></div><div class="ipanel" id="snfo"></div></div>`;
+}
+function showSnfo(k){const d=SYS[cs].nfo[k];if(!d)return;const p=document.getElementById('snfo');p.className='ipanel show';p.style.borderColor=d.c;p.innerHTML=`<span style="font-size:13.5px;line-height:1.8;color:var(--ink2)">${d.t}</span>`;}
+
+// ── QCM ──
+const QCM=[
+  {q:'Quel composant appartient à la fonction "Distribuer" ?',opts:['Moteur électrique','Contacteur / Relais','Batterie Li-Ion','Engrenage réducteur'],a:1,e:'Le <strong>contacteur/relais</strong> est un pré-actionneur qui distribue l\'énergie vers l\'actionneur selon les ordres reçus.'},
+  {q:'Quelle est la fonction principale d\'un capteur ?',opts:['Convertir l\'énergie en mouvement','Transmettre les ordres','Acquérir des informations sur l\'environnement','Distribuer l\'énergie'],a:2,e:'Un capteur appartient à la fonction <strong>Acquérir</strong>. Il transforme une grandeur physique en signal électrique.'},
+  {q:'Dans un lave-linge, le tambour correspond à quelle fonction ?',opts:['Alimenter','Convertir','Transmettre','Agir'],a:3,e:'Le tambour est l\'<strong>effecteur</strong> qui produit l\'action finale. Il correspond à la fonction <strong>Agir</strong>.'},
+  {q:'Quelle chaîne contient le microcontrôleur ?',opts:['Chaîne d\'énergie','Chaîne d\'information','Les deux','Aucune'],a:1,e:'Le microcontrôleur appartient à la <strong>chaîne d\'information</strong>, fonction <strong>Traiter</strong>.'},
+  {q:'Un robot aspirateur utilise un LIDAR — quelle fonction ?',opts:['Transmettre (énergie)','Distribuer (énergie)','Communiquer (info)','Acquérir (info)'],a:3,e:'Le LIDAR mesure les distances. Il appartient à la fonction <strong>Acquérir</strong> de la chaîne d\'information.'},
+  {q:'Quel est le rôle de la courroie dans le lave-linge ?',opts:['Alimenter le moteur','Convertir l\'énergie','Transmettre la rotation au tambour','Commander le moteur'],a:2,e:'La courroie appartient à la fonction <strong>Transmettre</strong> : elle achemine l\'énergie mécanique du moteur au tambour.'},
+  {q:'Quelle est la différence entre actionneur et pré-actionneur ?',opts:['Aucune différence','Le pré-actionneur alimente, l\'actionneur distribue','Le pré-actionneur pilote l\'actionneur à partir des ordres reçus','L\'actionneur est dans la chaîne d\'info'],a:2,e:'Le <strong>pré-actionneur</strong> (contacteur, relais) reçoit les ordres de la chaîne d\'information et commande l\'<strong>actionneur</strong> (moteur). Il adapte la puissance entre la commande et l\'actionneur.'},
+  {q:'Quel composant transforme l\'énergie électrique en chaleur ?',opts:['Moteur asynchrone','Résistance chauffante','LED','Haut-parleur'],a:1,e:'La <strong>résistance chauffante</strong> convertit l\'énergie électrique en énergie thermique (chaleur). Elle appartient à la fonction <strong>Convertir</strong>.'},
+  {q:'Dans un robot aspirateur, à quoi sert le moteur DC ?',opts:['Acquérir des données','Traiter les informations','Convertir l\'énergie électrique en rotation','Communiquer avec l\'appli'],a:2,e:'Le moteur DC appartient à la fonction <strong>Convertir</strong> de la chaîne d\'énergie. Il transforme l\'énergie électrique en mouvement mécanique (rotation des roues et de la brosse).'},
+  {q:'Qu\'est-ce qu\'un effecteur ?',opts:['Un capteur qui mesure l\'état du système','Le composant qui produit l\'effet utile final','L\'unité de traitement','La source d\'énergie'],a:1,e:'L\'<strong>effecteur</strong> est le dernier composant de la chaîne d\'énergie. Il produit l\'<strong>effet utile final</strong> sur la matière d\'œuvre : tambour qui lave, roue qui tourne, lame qui coupe…'},
+  {q:'Pourquoi un lave-linge utilise-t-il un thermostat NTC ?',opts:['Pour alimenter le moteur','Pour mesurer la vitesse du tambour','Pour mesurer la température de l\'eau','Pour commander le contacteur'],a:2,e:'Le <strong>thermostat NTC</strong> est un capteur de température (fonction <strong>Acquérir</strong> de la chaîne d\'information). Il permet à la carte électronique de maintenir l\'eau à la bonne température.'},
+  {q:'Quel est le rôle d\'un réducteur dans la chaîne d\'énergie ?',opts:['Alimenter le système','Réduire la vitesse et augmenter le couple','Commander l\'actionneur','Mesurer la vitesse de rotation'],a:1,e:'Un <strong>réducteur</strong> appartient à la fonction <strong>Transmettre</strong>. Il <strong>réduit la vitesse</strong> de rotation tout en <strong>augmentant le couple</strong> (force) disponible. Exemples : réducteur de robot aspirateur, boîte de vitesse.'},
+  {q:'Quelle est la chaîne qui contient le capteur de couple d\'un VAE ?',opts:['Chaîne d\'énergie (fonction Convertir)','Chaîne d\'information (fonction Acquérir)','Chaîne d\'énergie (fonction Transmettre)','Chaîne d\'information (fonction Traiter)'],a:1,e:'Le capteur de couple appartient à la <strong>chaîne d\'information</strong>, fonction <strong>Acquérir</strong>. Il mesure l\'effort du cycliste et envoie l\'information au calculateur pour adapter l\'assistance.'},
+  {q:'Comment appelle-t-on le programme qui ordonne les actions du système ?',opts:['Un capteur','Un effecteur','Un programme de traitement','Un pré-actionneur'],a:2,e:'Le <strong>programme de traitement</strong>, exécuté par l\'unité de traitement (microcontrôleur, API), analyse les données des capteurs et décide des actions : c\'est le cœur de la fonction <strong>Traiter</strong>.'},
+  {q:'Quel type de signal sort d\'un fin de course ?',opts:['Signal analogique continu (0-5V)','Signal numérique tout-ou-rien (0 ou 1)','Signal PWM','Signal sinusoïdal'],a:1,e:'Un <strong>fin de course</strong> est un capteur logique qui produit un signal <strong>tout-ou-rien</strong> : 0 (non activé) ou 1 (activé). Il indique si une pièce est en position ou non.'}
+];
+let qd={};
+function initQcm(){if(document.getElementById('qcmwrap').dataset.init)return;document.getElementById('qcmwrap').dataset.init='1';qd={};document.getElementById('qcmwrap').innerHTML=QCM.map((q,qi)=>`<div class="qb" id="qb${qi}"><div class="qn">${qi+1}</div><div class="qq">${q.q}</div><div class="qopts">${q.opts.map((o,oi)=>`<button class="qopt" id="qo${qi}-${oi}" onclick="ansQ(${qi},${oi})">${String.fromCharCode(65+oi)}. ${o}</button>`).join('')}</div><div class="qfb" id="qfb${qi}"></div></div>`).join('');}
+function ansQ(qi,oi){if(qd[qi]!==undefined)return;qd[qi]=oi;const q=QCM[qi];document.querySelectorAll(`#qb${qi} .qopt`).forEach((b,i)=>{b.disabled=true;if(i===q.a)b.classList.add('ok');else if(i===oi)b.classList.add('ko');});const fb=document.getElementById('qfb'+qi),ok=oi===q.a;fb.style.color=ok?'var(--g)':'var(--r)';fb.innerHTML=(ok?'✓ Correct ! ':'✗ Incorrect. ')+q.e;if(Object.keys(qd).length===QCM.length){const sc=QCM.filter((_,i)=>qd[i]===QCM[i].a).length,el=document.getElementById('qscore');el.style.display='block';const col=sc>=5?'#059669':sc>=3?'var(--am)':'var(--r)';el.innerHTML=`Score : <span style="color:${col}">${sc} / ${QCM.length}</span> — ${sc===6?'🏆 Parfait !':sc>=4?'👍 Bien joué !':'📖 Relis le cours !'}`;}
+}
+
+// ── DND ──
+const DI=[{id:'d1',t:'Moteur électrique',c:'e'},{id:'d2',t:'Capteur de température',c:'i'},{id:'d3',t:'Contacteur',c:'e'},{id:'d4',t:'Microcontrôleur',c:'i'},{id:'d5',t:'Batterie 12V',c:'e'},{id:'d6',t:'LDR photorésistance',c:'i'},{id:'d7',t:'Engrenage',c:'e'},{id:'d8',t:'Afficheur LCD',c:'i'},{id:'d9',t:'Résistance chauffante',c:'e'},{id:'d10',t:'Relais',c:'e'},{id:'d11',t:'Fin de course',c:'i'},{id:'d12',t:'Variateur de vitesse',c:'e'}];
+let dp={};
+function initDnd(){dp={};['dpool','dpe','dpi'].forEach(id=>document.getElementById(id).innerHTML='');document.getElementById('dres').textContent='';DI.forEach(item=>{const el=document.createElement('div');el.className='dchip';el.draggable=true;el.dataset.id=item.id;el.textContent=item.t;el.ondragstart=e=>e.dataTransfer.setData('text/plain',item.id);document.getElementById('dpool').appendChild(el);});}
+function dover(e,z){e.preventDefault();document.getElementById('dz'+z).classList.add('ov-'+z);}
+function dleave(e,z){document.getElementById('dz'+z).classList.remove('ov-e','ov-i');}
+function ddrop(e,z){e.preventDefault();document.getElementById('dz'+z).classList.remove('ov-e','ov-i');const id=e.dataTransfer.getData('text/plain');if(dp[id])return;const item=DI.find(i=>i.id===id);if(!item)return;dp[id]=z;const ok=item.c===z;const ch=document.createElement('div');ch.style.cssText=`background:${ok?'var(--g3)':'var(--r3)'};border:1.5px solid ${ok?'rgba(16,185,129,.35)':'rgba(239,68,68,.28)'};border-radius:8px;padding:5px 12px;font-size:12px;font-weight:700;color:${ok?'#059669':'var(--r)'}`;ch.textContent=(ok?'✓ ':'✗ ')+item.t;document.getElementById('dp'+z).appendChild(ch);const src=document.querySelector('#dpool [data-id="'+id+'"]');if(src){src.draggable=false;src.style.opacity='.3';src.style.cursor='default';}const done=Object.keys(dp).length,correct=DI.filter(i=>dp[i.id]===i.c).length,r=document.getElementById('dres');if(done===DI.length){r.style.color=correct===DI.length?'var(--g)':'var(--am)';r.textContent=correct===DI.length?'🏆 Parfait ! Tous les composants sont bien classés !':correct+'/'+DI.length+' corrects — relis les définitions !';}}
+
+// ── BUILDER 1 ──
+const B1=[{l:'Secteur 230V',f:'Alimenter'},{l:'Contacteur moteur',f:'Distribuer'},{l:'Moteur asynchrone',f:'Convertir'},{l:'Poulie-courroie',f:'Transmettre'},{l:'Tambour',f:'Agir'}];
+const B1C=['Tambour','Capteur NTC','Secteur 230V','Contacteur moteur','Microcontrôleur','Moteur asynchrone','Poulie-courroie','Relais thermique'];
+let b1i=0;
+function initB1(){b1i=0;document.getElementById('b1fb').className='ipanel';document.getElementById('b1s').innerHTML=B1.map((c,i)=>`${i>0?'<div class="barr">→</div>':''}<div class="bslot" id="bs1${i}"><div class="bfn" style="color:var(--e2)">${c.f}</div><div class="bval" style="color:var(--mu)" id="bv1${i}">?</div></div>`).join('');const sh=[...B1C].sort(()=>Math.random()-.5);document.getElementById('b1c').innerHTML=sh.map(c=>`<button class="bbtn" onclick="b1p('${c}',this)">${c}</button>`).join('');}
+function b1p(l,btn){if(b1i>=B1.length)return;const exp=B1[b1i].l,fb=document.getElementById('b1fb');if(l===exp){document.getElementById('bs1'+b1i).classList.add('fe');const v=document.getElementById('bv1'+b1i);v.textContent=l;v.style.color='var(--e2)';btn.disabled=true;btn.style.opacity='.3';b1i++;fb.className='ipanel show';fb.style.borderColor='var(--g)';fb.innerHTML=b1i<B1.length?'✅ Correct ! Prochain : <strong style="color:var(--e2)">'+B1[b1i].f+'</strong>':'🏆 Bravo ! Tu as reconstitué toute la chaîne d\'énergie du lave-linge !';}else{btn.disabled=true;btn.style.background='var(--r3)';btn.style.borderColor='rgba(239,68,68,.3)';btn.style.color='var(--r)';fb.className='ipanel show';fb.style.borderColor='var(--r)';fb.innerHTML='✗ Incorrect. Cherche : <strong style="color:var(--e2)">'+B1[b1i].f+'</strong>';}}
+
+// ── BUILDER 2 ──
+const B2=[{l:'Capteur LIDAR',f:'Acquérir'},{l:'Microcontrôleur ARM',f:'Traiter'},{l:'Module Wi-Fi',f:'Communiquer'}];
+const B2C=['Batterie Li-Ion','Capteur LIDAR','Microcontrôleur ARM','Moteur DC','Module Wi-Fi','Contacteur'];
+let b2i=0;
+function initB2(){b2i=0;document.getElementById('b2fb').className='ipanel';document.getElementById('b2s').innerHTML=B2.map((c,i)=>`${i>0?'<div class="barr">→</div>':''}<div class="bslot" id="bs2${i}"><div class="bfn" style="color:var(--i2)">${c.f}</div><div class="bval" style="color:var(--mu)" id="bv2${i}">?</div></div>`).join('');const sh=[...B2C].sort(()=>Math.random()-.5);document.getElementById('b2c').innerHTML=sh.map(c=>`<button class="bbtn" style="border-color:rgba(14,165,233,.22)" onclick="b2p('${c}',this)">${c}</button>`).join('');}
+function b2p(l,btn){if(b2i>=B2.length)return;const exp=B2[b2i].l,fb=document.getElementById('b2fb');if(l===exp){document.getElementById('bs2'+b2i).classList.add('fi');const v=document.getElementById('bv2'+b2i);v.textContent=l;v.style.color='var(--i2)';btn.disabled=true;btn.style.opacity='.3';b2i++;fb.className='ipanel show';fb.style.borderColor='var(--g)';fb.innerHTML=b2i<B2.length?'✅ Correct ! Prochain : <strong style="color:var(--i2)">'+B2[b2i].f+'</strong>':'🏆 Excellent ! Chaîne d\'information du robot aspirateur reconstituée !';}else{btn.disabled=true;btn.style.background='var(--r3)';btn.style.borderColor='rgba(239,68,68,.3)';btn.style.color='var(--r)';fb.className='ipanel show';fb.style.borderColor='var(--r)';fb.innerHTML='✗ Incorrect. Cherche : <strong style="color:var(--i2)">'+B2[b2i].f+'</strong>';}}
+
+// ══════════════════════════════════════
+// EX 11 — CONSTRUIS TON SYSTÈME (LAVE-VAISSELLE)
+// ══════════════════════════════════════
+const SB_STEPS = [
+  {fn:'⚡ Alimenter',col:'var(--e2)',q:'Quelle est la source d\'énergie du lave-vaisselle ?',opts:['Secteur 230V','Batterie Li-Ion','Moteur brushless','Capteur NTC'],a:0,e:'Le lave-vaisselle est alimenté par le <strong>secteur 230V</strong>. C\'est l\'énergie du réseau électrique domestique.'},
+  {fn:'🔀 Distribuer',col:'var(--e2)',q:'Quel composant distribue l\'énergie vers la pompe et le moteur ?',opts:['Thermostat NTC','Contacteur / Relais','Carte Arduino','Courroie'],a:1,e:'Le <strong>contacteur/relais</strong> est le pré-actionneur : il reçoit les ordres de la carte électronique et alimente les actionneurs (pompe, moteur).'},
+  {fn:'⚙️ Convertir',col:'var(--e2)',q:'Quel composant fait circuler l\'eau chaude dans la cuve ?',opts:['Résistance chauffante','Pompe hydraulique','Engrenage','Fin de course'],a:1,e:'La <strong>pompe hydraulique</strong> est l\'actionneur : elle convertit l\'énergie électrique en énergie mécanique pour faire circuler l\'eau. La résistance chauffante (aussi un actionneur) chauffe l\'eau.'},
+  {fn:'🔩 Transmettre',col:'var(--e2)',q:'Comment l\'eau est-elle transmise aux bras de lavage ?',opts:['Courroie','Réducteur à engrenages','Canalisation + bras rotatif','Bielle-manivelle'],a:2,e:'La <strong>canalisation</strong> et les <strong>bras rotatifs</strong> transmettent l\'énergie hydraulique (eau sous pression) jusqu\'aux bras gicleurs. C\'est la fonction Transmettre adaptée à un fluide.'},
+  {fn:'🎯 Agir',col:'var(--e2)',q:'Quel est l\'effecteur du lave-vaisselle ?',opts:['Résistance chauffante','Carte électronique','Bras de lavage gicleur','Capteur de turbidité'],a:2,e:'Les <strong>bras de lavage gicleurs</strong> sont les effecteurs : ils produisent l\'action utile finale — projeter l\'eau chaude savonneuse sur la vaisselle pour la laver.'},
+  {fn:'📡 Acquérir',col:'var(--i2)',q:'Quel capteur détecte la propreté de l\'eau de rinçage ?',opts:['Moteur asynchrone','Capteur de turbidité','Contacteur','Courroie'],a:1,e:'Le <strong>capteur de turbidité</strong> mesure la transparence de l\'eau. Plus l\'eau est trouble, plus elle contient de résidus. La carte électronique adapte la durée du cycle selon cette mesure.'},
+  {fn:'🖥️ Traiter',col:'var(--i2)',q:'Quel composant gère le programme de lavage ?',opts:['Résistance chauffante','Pompe hydraulique','Carte électronique + microcontrôleur','Bras gicleur'],a:2,e:'La <strong>carte électronique</strong> avec son microcontrôleur est l\'unité de traitement. Elle exécute le programme, contrôle la température, le niveau d\'eau, et la durée des phases.'},
+  {fn:'📤 Communiquer',col:'var(--i2)',q:'Comment l\'utilisateur choisit son programme ?',opts:['En changeant la courroie','Via le panneau de commande (touches + afficheur)','En alimentant manuellement','En débranchant le moteur'],a:1,e:'Le <strong>panneau de commande</strong> (touches + afficheur) est l\'interface de communication : l\'utilisateur envoie ses consignes et la machine affiche son état (programme, temps restant, etc.).'},
+];
+let sbStep=0, sbScore=0;
+function initSysBuild(){
+  sbStep=0; sbScore=0;
+  document.getElementById('sys-build-fb').className='ipanel';
+  renderSysBuild();
+}
+function renderSysBuild(){
+  if(sbStep>=SB_STEPS.length){
+    document.getElementById('sys-build-wrap').innerHTML=`
+      <div style="text-align:center;padding:1.5rem 0">
+        <div style="font-size:3rem;margin-bottom:.5rem">${sbScore===8?'🏆':sbScore>=6?'🎉':'📖'}</div>
+        <div style="font-family:var(--fd);font-size:1.4rem;font-weight:800;margin-bottom:.35rem">Score : ${sbScore}/8</div>
+        <p style="color:var(--mu);margin-bottom:1rem">${sbScore===8?'Parfait ! Tu maîtrises l\'analyse de système !':sbScore>=5?'Bien joué ! Continue à pratiquer.':'Relis les cours puis réessaie !'}</p>
+        <button class="rst-btn" onclick="initSysBuild()" style="margin:0 auto;display:block">↺ Recommencer</button>
+      </div>`;
+    return;
+  }
+  const s=SB_STEPS[sbStep];
+  const prog=`<div style="display:flex;gap:4px;margin-bottom:.85rem">${SB_STEPS.map((_,i)=>`<div style="height:4px;flex:1;border-radius:2px;background:${i<sbStep?'var(--g)':i===sbStep?s.col:'var(--bg2)'}"></div>`).join('')}</div>`;
+  document.getElementById('sys-build-wrap').innerHTML=`
+    ${prog}
+    <div class="sb-step">
+      <div class="sbs-fn" style="color:${s.col}">${s.fn} · Lave-vaisselle · ${sbStep+1}/${SB_STEPS.length}</div>
+      <div class="sbs-q">${s.q}</div>
+      <div class="sbs-opts">${s.opts.map((o,oi)=>`<button class="sb-opt" onclick="ansSysBuild(${oi},this)">${o}</button>`).join('')}</div>
+    </div>`;
+}
+function ansSysBuild(oi,btn){
+  const s=SB_STEPS[sbStep];
+  document.querySelectorAll('.sb-opt').forEach((b,i)=>{b.disabled=true;if(i===s.a)b.classList.add('sb-ok');else if(i===oi)b.classList.add('sb-ko');});
+  const ok=oi===s.a;
+  if(ok) sbScore++;
+  const fb=document.getElementById('sys-build-fb');
+  fb.className='ipanel show';
+  fb.style.borderColor=ok?'var(--g)':'var(--r)';
+  fb.innerHTML=(ok?'✅ Correct ! ':'❌ Pas tout à fait. ')+s.e+
+    `<div style="margin-top:.85rem"><button class="rst-btn" onclick="sbStep++;renderSysBuild()">${sbStep<SB_STEPS.length-1?'Étape suivante →':'Voir mon score →'}</button></div>`;
+}
+
+// ══════════════════════════════════════
+// EX 12 — QUI SUIS-JE ? (DEVINETTES)
+// ══════════════════════════════════════
+const RIDDLES = [
+  {txt:'"Je transforme l\'énergie électrique en mouvement de rotation. On me retrouve dans presque tous les appareils automatisés. Je suis l\'acteur principal de la fonction Convertir."',opts:['🔋 Batterie','⚙️ Moteur électrique','📡 Capteur ultrason','🔀 Contacteur'],a:1,e:'C\'est le <strong>moteur électrique</strong> ! Il transforme l\'énergie électrique en énergie mécanique (rotation). Il appartient à la fonction <strong>Convertir</strong> de la chaîne d\'énergie.'},
+  {txt:'"Je suis petit, sensible à la lumière. Quand il fait sombre, ma résistance augmente. Je déclenche l\'éclairage automatique dès que la nuit tombe."',opts:['🌡️ Thermistance NTC','💡 LDR (photorésistance)','🔵 Fin de course','📏 Codeur incrémental'],a:1,e:'C\'est la <strong>LDR (Light Dependent Resistor)</strong> ! Sa résistance varie selon la luminosité. Dans la chaîne d\'information, elle appartient à la fonction <strong>Acquérir</strong>.'},
+  {txt:'"Je suis le cerveau. Je reçois des signaux de capteurs, j\'analyse la situation et j\'envoie des ordres. Sans moi, le système ne peut pas décider."',opts:['⚡ Alimentation secteur','🖥️ Microcontrôleur','🔩 Réducteur','🎯 Effecteur'],a:1,e:'C\'est le <strong>microcontrôleur</strong> (Arduino, STM32, API...) ! Il appartient à la fonction <strong>Traiter</strong> de la chaîne d\'information. Il analyse et décide.'},
+  {txt:'"Je suis placé entre la commande et l\'actionneur. Je supporte des courants élevés. Quand le microcontrôleur m\'envoie un signal, j\'ouvre ou je ferme le circuit de puissance."',opts:['📡 Capteur LIDAR','⚙️ Moteur DC','⏩ Contacteur / Relais','🎯 Tambour'],a:2,e:'C\'est le <strong>contacteur / relais</strong> ! Pré-actionneur de la fonction <strong>Distribuer</strong>. Il fait l\'interface entre la commande (faible puissance) et l\'actionneur (forte puissance).'},
+  {txt:'"Je mesure la température et j\'envoie un signal électrique proportionnel à la chaleur ambiante. On me trouve dans les lave-linge, les fours et les frigos."',opts:['🔊 Microphone','🌡️ Thermistance NTC','📏 Codeur optique','💡 LED'],a:1,e:'C\'est la <strong>thermistance NTC</strong> ! Sa résistance diminue quand la température augmente (NTC = Negative Temperature Coefficient). Fonction <strong>Acquérir</strong> de la chaîne d\'information.'},
+  {txt:'"Je suis le dernier maillon. Quand tout le monde a fait son travail, c\'est moi qui produis l\'effet utile sur la matière. Je brasse, je déplace, je coupe ou j\'aspire."',opts:['🔋 Batterie Li-Ion','⏩ Variateur de vitesse','🔩 Courroie','🎯 Effecteur (tambour, roue, lame...)'],a:3,e:'C\'est bien sûr l\'<strong>effecteur</strong> ! Il correspond à la fonction <strong>Agir</strong>, la dernière de la chaîne d\'énergie. Il produit l\'effet utile final sur la matière d\'œuvre.'},
+  {txt:'"Je suis un laser rotatif qui tourne à 360°. Je mesure les distances et crée une carte de l\'environnement. Les robots autonomes ne peuvent pas se passer de moi."',opts:['📡 LIDAR','🖥️ Raspberry Pi','⚙️ Moteur brushless','📤 Module Wi-Fi'],a:0,e:'C\'est le <strong>LIDAR</strong> (Light Detection And Ranging) ! Il envoie des impulsions laser et mesure le temps de retour. Fonction <strong>Acquérir</strong> de la chaîne d\'information du robot aspirateur.'},
+  {txt:'"Je suis fait d\'engrenages imbriqués. Je prends une rotation rapide à faible couple et je la transforme en rotation lente à fort couple."',opts:['🔀 Contacteur','🔋 Batterie','🔩 Réducteur à engrenages','📤 Interface Bluetooth'],a:2,e:'C\'est le <strong>réducteur à engrenages</strong> ! Appartenant à la fonction <strong>Transmettre</strong>, il réduit la vitesse tout en multipliant le couple. Essentiel dans les robots et machines.'},
+];
+let riddleIdx=0, riddleScores=[];
+function initRiddle(){
+  riddleIdx=0; riddleScores=[];
+  const prog=`<div class="riddle-prog">${RIDDLES.map((_,i)=>`<div class="rdot${i===0?' cur':''}" id="rdot${i}"></div>`).join('')}</div>`;
+  document.getElementById('riddle-wrap').innerHTML=prog+'<div id="riddle-inner"></div>';
+  showRiddle();
+}
+function showRiddle(){
+  if(riddleIdx>=RIDDLES.length){
+    const sc=riddleScores.filter(Boolean).length;
+    document.getElementById('riddle-inner').innerHTML=`
+      <div style="text-align:center;padding:1.5rem">
+        <div style="font-size:3rem;margin-bottom:.5rem">${sc===8?'🏆':sc>=6?'🎯':'📖'}</div>
+        <div style="font-family:var(--fd);font-size:1.4rem;font-weight:800;margin-bottom:.35rem">Score : ${sc}/8 devinettes</div>
+        <p style="color:var(--mu);margin-bottom:1rem">${sc===8?'Parfait ! Tu connais tes composants par cœur !':sc>=5?'Bien joué ! Encore quelques révisions à faire.':'Relis le cours sur les composants et retente !'}</p>
+        <button class="rst-btn" onclick="initRiddle()" style="margin:0 auto;display:block">↺ Recommencer</button>
+      </div>`;
+    return;
+  }
+  const q=RIDDLES[riddleIdx];
+  document.getElementById('riddle-inner').innerHTML=`
+    <div class="riddle-card">
+      <div style="font-family:var(--fm);font-size:9.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--i2);margin-bottom:.5rem">Devinette ${riddleIdx+1} / ${RIDDLES.length}</div>
+      <div class="riddle-txt">${q.txt}</div>
+      <div style="font-family:var(--fd);font-size:12px;font-weight:700;color:var(--mu);margin-bottom:.5rem">Qui suis-je ?</div>
+      <div class="riddle-opts">${q.opts.map((o,oi)=>`<button class="riddle-btn" onclick="ansRiddle(${oi})">${o}</button>`).join('')}</div>
+      <div class="ipanel" id="riddle-fb"></div>
+    </div>`;
+}
+function ansRiddle(oi){
+  const q=RIDDLES[riddleIdx];
+  document.querySelectorAll('.riddle-btn').forEach((b,i)=>{b.disabled=true;if(i===q.a)b.classList.add('r-ok');else if(i===oi)b.classList.add('r-ko');});
+  riddleScores.push(oi===q.a);
+  document.getElementById('rdot'+riddleIdx).className='rdot '+(oi===q.a?'ok':'ko');
+  if(riddleIdx+1<RIDDLES.length) document.getElementById('rdot'+(riddleIdx+1)).classList.add('cur');
+  const fb=document.getElementById('riddle-fb');
+  fb.className='ipanel show'; fb.style.borderColor=oi===q.a?'var(--g)':'var(--r)';
+  fb.innerHTML=(oi===q.a?'✅ Bien joué ! ':'❌ Raté ! ')+q.e+
+    `<div style="margin-top:.85rem"><button class="rst-btn" onclick="riddleIdx++;showRiddle()">${riddleIdx<RIDDLES.length-1?'Devinette suivante →':'Voir mon score →'}</button></div>`;
+}
+
+// ══════════════════════════════════════
+// EX 13 — SPRINT CHRONO
+// ══════════════════════════════════════
+const SPRINT_ALL = [
+  {q:"Un moteur électrique appartient à la fonction…",opts:["Alimenter","Distribuer","Convertir","Agir"],a:2},
+  {q:"Le capteur qui mesure la température ?",opts:["LDR","NTC","LIDAR","Fin de course"],a:1},
+  {q:"L'effecteur produit…",opts:["L'énergie initiale","L'effet utile final","Les ordres","Les données"],a:1},
+  {q:"Le contacteur est un…",opts:["Capteur","Effecteur","Pré-actionneur","Microcontrôleur"],a:2},
+  {q:"Le microcontrôleur appartient à la chaîne d'…",opts:["Énergie","Information","Alimentation","Transmission"],a:1},
+  {q:"LIDAR : mesure des…",opts:["Températures","Vitesses","Distances","Couples"],a:2},
+  {q:"Le tambour du lave-linge est un…",opts:["Actionneur","Capteur","Effecteur","Pré-actionneur"],a:2},
+  {q:"Un réducteur réduit la vitesse et…",opts:["Réduit le couple","Augmente le couple","Réduit la tension","Augmente la résistance"],a:1},
+  {q:"Fonction Distribuer → composant ?",opts:["Résistance","Capteur NTC","Relais","Courroie"],a:2},
+  {q:"La chaîne d'info envoie des…aux pré-actionneurs",opts:["Énergie","Ordres","Couples","Fréquences"],a:1},
+  {q:"Le VAE est limité à… km/h",opts:["15","25","45","60"],a:1},
+  {q:"Fonction Acquérir → composant ?",opts:["Résistance","Moteur","Fin de course","Contacteur"],a:2},
+  {q:"Le SLAM est utilisé par…",opts:["Le lave-linge","Le VAE","Le robot aspirateur","La grue"],a:2},
+  {q:"Une courroie appartient à la fonction…",opts:["Convertir","Transmettre","Distribuer","Agir"],a:1},
+  {q:"Où se trouve l'afficheur LCD ?",opts:["Chaîne énergie / Alimenter","Chaîne info / Communiquer","Chaîne énergie / Agir","Chaîne info / Acquérir"],a:1},
+  {q:"Le pont en H commande…",opts:["L'alimentation","La vitesse et le sens du moteur","La température","La distance"],a:1},
+  {q:"Un panneau solaire est un composant de…",opts:["Distribuer","Convertir","Alimenter","Transmettre"],a:2},
+  {q:"Le vérin hydraulique convertit énergie hydraulique en…",opts:["Chaleur","Lumière","Mouvement","Son"],a:2},
+  {q:"Sans capteur, le système est…",opts:["Efficace","Aveugle","Rapide","Autonome"],a:1},
+  {q:"Fonction Traiter → composant ?",opts:["Batterie","LED","Arduino / API","Tambour"],a:2},
+];
+let sprintRunning=false,sprintTimer=null,sprintSec=90,sprintQ=0,sprintOk=0,sprintPool=[];
+function startSprint(){
+  sprintOk=0;sprintQ=0;sprintSec=90;sprintRunning=true;
+  sprintPool=[...SPRINT_ALL].sort(()=>Math.random()-.5);
+  renderSprintQ();
+  sprintTimer=setInterval(()=>{
+    sprintSec--;
+    const el=document.getElementById('sprint-time');
+    if(el){el.textContent=sprintSec+'s';el.style.color=sprintSec<=15?'#f87171':'#fbbf24';}
+    const fill=document.getElementById('sprint-bar-fill');
+    if(fill) fill.style.width=(sprintSec/90*100)+'%';
+    if(sprintSec<=0){clearInterval(sprintTimer);sprintRunning=false;endSprint();}
+  },1000);
+}
+function renderSprintQ(){
+  if(sprintQ>=sprintPool.length){clearInterval(sprintTimer);endSprint();return;}
+  const q=sprintPool[sprintQ];
+  document.getElementById('sprint-wrap').innerHTML=`
+    <div style="padding:.5rem 0">
+      <div class="sprint-hud">
+        <div class="sprint-timer" id="sprint-time">${sprintSec}s</div>
+        <div class="sprint-score-badge">✓ ${sprintOk} · ✗ ${sprintQ-sprintOk}</div>
+        <div class="sprint-num">Q${sprintQ+1}/${sprintPool.length}</div>
+      </div>
+      <div class="sprint-bar"><div class="sprint-fill" id="sprint-bar-fill" style="width:${sprintSec/90*100}%"></div></div>
+      <div class="sprint-q">${q.q}</div>
+      <div class="sprint-opts">${q.opts.map((o,oi)=>`<button class="sprint-opt" onclick="ansSprint(${oi},this)">${String.fromCharCode(65+oi)}. ${o}</button>`).join('')}</div>
+    </div>`;
+}
+function ansSprint(oi,btn){
+  if(!sprintRunning)return;
+  const q=sprintPool[sprintQ];
+  document.querySelectorAll('.sprint-opt').forEach((b,i)=>{b.disabled=true;if(i===q.a)b.classList.add('s-ok');else if(i===oi)b.classList.add('s-ko');});
+  if(oi===q.a)sprintOk++;
+  sprintQ++;
+  setTimeout(()=>{if(sprintRunning)renderSprintQ();},400);
+}
+function endSprint(){
+  clearInterval(sprintTimer);
+  const pct=Math.round(sprintOk/(sprintQ||1)*100);
+  document.getElementById('sprint-wrap').innerHTML=`
+    <div style="text-align:center;padding:1.5rem">
+      <div style="font-size:3.5rem;margin-bottom:.5rem">${pct>=80?'🏆':pct>=60?'🎯':'💪'}</div>
+      <div style="font-family:var(--fd);font-size:1.6rem;font-weight:900;color:#fff;margin-bottom:.25rem">${sprintOk} / ${sprintQ} réponses correctes</div>
+      <div style="font-family:var(--fm);font-size:2rem;color:#fbbf24;font-weight:600;margin:.5rem 0">${pct}%</div>
+      <p style="color:rgba(255,255,255,.55);margin-bottom:1.25rem">${pct>=80?'Excellent sprint ! Tu maîtrises parfaitement le cours !':pct>=60?'Bon sprint ! Encore quelques révisions pour atteindre le top !':'Continue à t\'entraîner, tu vas y arriver !'}</p>
+      <button onclick="startSprint()" style="background:linear-gradient(135deg,var(--e),var(--e2));border:none;border-radius:999px;padding:12px 28px;font-family:var(--fd);font-size:14px;font-weight:800;color:#fff;cursor:pointer;box-shadow:0 4px 16px rgba(245,158,11,.4)">🔄 Relancer le sprint</button>
+    </div>`;
+}
+
+// init
+initE();
+
+// ══════════════════════════════════════
+// EX 5 — MEMORY GAME
+// ══════════════════════════════════════
+const MEM_PAIRS = [
+  {id:'m1', icon:'🔋', text:'Batterie Li-Ion', cat:'Alimenter', col:'var(--e2)'},
+  {id:'m2', icon:'⚙️', text:'Moteur électrique', cat:'Convertir', col:'var(--e2)'},
+  {id:'m3', icon:'⏩', text:'Contacteur', cat:'Distribuer', col:'var(--e2)'},
+  {id:'m4', icon:'🔩', text:'Courroie', cat:'Transmettre', col:'var(--e2)'},
+  {id:'m5', icon:'📡', text:'Capteur LIDAR', cat:'Acquérir', col:'var(--i2)'},
+  {id:'m6', icon:'🖥️', text:'Arduino', cat:'Traiter', col:'var(--i2)'},
+  {id:'m7', icon:'📤', text:'Afficheur LCD', cat:'Communiquer', col:'var(--i2)'},
+  {id:'m8', icon:'🎯', text:'Tambour lave-linge', cat:'Agir', col:'var(--e2)'},
+];
+let memFlipped=[], memMatched=0, memMoves=0, memTimer=null, memSec=0, memLocked=false;
+
+function initMem() {
+  memFlipped=[]; memMatched=0; memMoves=0; memSec=0; memLocked=false;
+  clearInterval(memTimer);
+  document.getElementById('mem-pairs').textContent='0/8';
+  document.getElementById('mem-moves').textContent='0';
+  document.getElementById('mem-time').textContent='0:00';
+  document.getElementById('mem-fb').className='ipanel';
+
+  // Build cards: component + matching function card
+  const cards = [];
+  MEM_PAIRS.forEach(p => {
+    cards.push({uid: p.id+'_comp', match: p.id, icon: p.icon, text: p.text, sub: p.cat, col: p.col});
+    cards.push({uid: p.id+'_fn',   match: p.id, icon: p.cat==='Alimenter'?'⚡':p.cat==='Convertir'?'🔄':p.cat==='Distribuer'?'🔀':p.cat==='Transmettre'?'🔗':p.cat==='Acquérir'?'📥':p.cat==='Traiter'?'💡':p.cat==='Communiquer'?'📡':'🎯', text: p.cat, sub: p.cat.includes('érir')||p.cat.includes('raiter')||p.cat.includes('mmuniq')?'Chaîne info':'Chaîne énergie', col: p.col});
+  });
+  // Shuffle
+  cards.sort(()=>Math.random()-.5);
+
+  const grid = document.getElementById('mem-grid');
+  grid.innerHTML = cards.map(c => `
+    <div class="mem-card" id="mc_${c.uid}" onclick="memFlip('${c.uid}','${c.match}')">
+      <div class="mem-inner">
+        <div class="mem-face mem-back"><div class="mem-back-icon">❓</div></div>
+        <div class="mem-face mem-front">
+          <div class="mf-icon">${c.icon}</div>
+          <div class="mf-text">${c.text}</div>
+          <div class="mf-cat" style="color:${c.col}">${c.sub}</div>
+        </div>
+      </div>
+    </div>
+  `).join('');
+
+  // Start timer
+  memTimer = setInterval(() => {
+    memSec++;
+    const m = Math.floor(memSec/60), s = memSec%60;
+    document.getElementById('mem-time').textContent = m+':'+(s<10?'0':'')+s;
+  }, 1000);
+}
+
+function memFlip(uid, matchId) {
+  if (memLocked) return;
+  const card = document.getElementById('mc_'+uid);
+  if (card.classList.contains('flipped') || card.classList.contains('matched')) return;
+  card.classList.add('flipped');
+  memFlipped.push({uid, matchId, card});
+
+  if (memFlipped.length === 2) {
+    memLocked = true;
+    memMoves++;
+    document.getElementById('mem-moves').textContent = memMoves;
+
+    const [a, b] = memFlipped;
+    if (a.matchId === b.matchId && a.uid !== b.uid) {
+      // Match!
+      setTimeout(() => {
+        a.card.classList.add('matched');
+        b.card.classList.add('matched');
+        memMatched++;
+        document.getElementById('mem-pairs').textContent = memMatched+'/8';
+        memFlipped = [];
+        memLocked = false;
+        if (memMatched === 8) {
+          clearInterval(memTimer);
+          const fb = document.getElementById('mem-fb');
+          fb.className = 'ipanel show'; fb.style.borderColor = 'var(--g)';
+          const stars = memMoves<=16?'⭐⭐⭐':memMoves<=22?'⭐⭐':'⭐';
+          fb.innerHTML = `<strong style="color:var(--g)">🏆 Bravo ! Toutes les paires trouvées !</strong><br>Tentatives : <strong>${memMoves}</strong> · Temps : <strong>${document.getElementById('mem-time').textContent}</strong> · ${stars}`;
+        }
+      }, 400);
+    } else {
+      setTimeout(() => {
+        a.card.classList.remove('flipped');
+        b.card.classList.remove('flipped');
+        memFlipped = [];
+        memLocked = false;
+      }, 900);
+    }
+  }
+}
+
+// ══════════════════════════════════════
+// EX 6 — VRAI / FAUX
+// ══════════════════════════════════════
+const VF_QS = [
+  {q:"Un moteur électrique appartient à la fonction 'Distribuer' de la chaîne d'énergie.", v:false, e:"Non ! Le moteur électrique est un <strong>actionneur</strong> : il appartient à la fonction <strong>Convertir</strong>. La fonction Distribuer correspond au contacteur ou au relais."},
+  {q:"Le capteur LIDAR d'un robot aspirateur mesure la distance aux obstacles.", v:true, e:"Exact ! Le LIDAR envoie des faisceaux laser et mesure le temps de retour pour calculer les distances. C'est la fonction <strong>Acquérir</strong>."},
+  {q:"La chaîne d'information envoie des ordres à la chaîne d'énergie.", v:true, e:"Vrai ! L'unité de traitement envoie des ordres aux pré-actionneurs (contacteurs, variateurs) qui pilotent les actionneurs de la chaîne d'énergie."},
+  {q:"Le tambour d'un lave-linge correspond à la fonction 'Convertir'.", v:false, e:"Non ! Le tambour est l'<strong>effecteur</strong>, il correspond à la fonction <strong>Agir</strong>. La fonction Convertir correspond au moteur asynchrone."},
+  {q:"Un vélo électrique standard peut dépasser 25 km/h grâce à son assistance moteur.", v:false, e:"Non ! La législation française limite l'assistance à <strong>25 km/h</strong>. Au-delà, le moteur se coupe automatiquement."},
+  {q:"Un microcontrôleur Arduino appartient à la chaîne d'information.", v:true, e:"Correct ! L'Arduino est une unité de traitement. Il appartient à la fonction <strong>Traiter</strong> de la chaîne d'information."},
+  {q:"La fonction 'Transmettre' peut changer la vitesse et le couple d'un mouvement.", v:true, e:"Vrai ! Un réducteur (engrenages) permet de diminuer la vitesse tout en augmentant le couple. C'est le rôle de la fonction <strong>Transmettre</strong>."},
+  {q:"Sans capteur, un système automatisé peut quand même s'adapter à son environnement.", v:false, e:"Non ! Sans capteur, le système est 'aveugle'. La chaîne d'information ne reçoit aucune donnée et ne peut pas adapter le comportement du système."},
+  {q:"Un relais thermique appartient à la fonction 'Distribuer' de la chaîne d'énergie.", v:true, e:"Vrai ! Le relais thermique est un pré-actionneur : il distribue (ou coupe) l'énergie vers l'actionneur en cas de surcharge. Fonction <strong>Distribuer</strong>."},
+  {q:"La chaîne d'énergie et la chaîne d'information sont complètement indépendantes.", v:false, e:"Faux ! Elles sont <strong>interconnectées</strong> : la chaîne d'information envoie des ordres à la chaîne d'énergie, et reçoit des informations d'état en retour."},
+  {q:"Un réducteur planétaire transforme une rotation lente en rotation rapide.", v:false, e:"Non ! Un réducteur fait l'inverse : il <strong>réduit la vitesse</strong> et augmente le couple. Les moteurs tournent vite mais avec peu de force, le réducteur adapte ça."},
+  {q:"L'imprimante 3D utilise du G-code pour piloter ses mouvements.", v:true, e:"Vrai ! Le G-code est le langage de programmation standard des machines CNC et imprimantes 3D. L'unité de traitement interprète ce code pour commander les moteurs."},
+  {q:"Dans un VAE, la loi française autorise l'assistance jusqu'à 45 km/h.", v:false, e:"Non ! La limite légale pour un VAE en France est <strong>25 km/h</strong>. Au-delà, le moteur doit se couper. Les véhicules avec assistance jusqu'à 45 km/h sont classifiés comme cyclomoteurs."},
+  {q:"Un haut-parleur est un exemple d'actionneur de la fonction 'Convertir'.", v:true, e:"Correct ! Un haut-parleur convertit l'énergie électrique en énergie sonore (vibrations). C'est bien la fonction <strong>Convertir</strong> de la chaîne d'énergie."},
+  {q:"La chaîne d'information peut communiquer via Bluetooth ou Wi-Fi.", v:true, e:"Vrai ! La fonction <strong>Communiquer</strong> de la chaîne d'information peut utiliser des liaisons sans fil (Wi-Fi, Bluetooth) pour échanger des données avec l'utilisateur ou d'autres systèmes."},
+  {q:"Une batterie Li-Ion appartient à la fonction 'Distribuer' de la chaîne d'énergie.", v:false, e:"Non ! Une batterie est la <strong>source d'énergie</strong>, elle appartient à la fonction <strong>Alimenter</strong>. La fonction Distribuer concerne les pré-actionneurs (contacteurs, relais)."},
+  {q:"L'algorithme SLAM permet à un robot de se localiser et de cartographier son environnement en même temps.", v:true, e:"Exact ! SLAM signifie 'Simultaneous Localization And Mapping'. C'est un algorithme complexe exécuté par la fonction <strong>Traiter</strong> du robot aspirateur."},
+  {q:"Un vérin hydraulique est un exemple d'effecteur.", v:false, e:"Pas exactement ! Un vérin est plutôt un <strong>actionneur</strong> (fonction Convertir) : il transforme l'énergie hydraulique en mouvement de translation. L'effecteur est ce qui est déplacé ou actionné par le vérin."},
+  {q:"Dans tous les systèmes automatisés, il y a obligatoirement 5 fonctions dans la chaîne d'énergie.", v:false, e:"Non ! Le nombre de fonctions peut varier. Certains systèmes simples n'ont pas de fonction 'Transmettre' distincte. Les 5 fonctions (Alimenter, Distribuer, Convertir, Transmettre, Agir) sont un modèle de référence."},
+];
+let vfDone={};
+function initVF() {
+  if(document.getElementById('vf-wrap').dataset.init && !confirm('Recommencer le Vrai/Faux ?')) return;
+  vfDone={};
+  document.getElementById('vf-score').style.display='none';
+  document.getElementById('vf-wrap').dataset.init='1';
+  document.getElementById('vf-wrap').innerHTML = VF_QS.map((q,qi) => `
+    <div class="vf-card" id="vfc${qi}">
+      <div class="vf-num">Question ${qi+1}/10</div>
+      <div class="vf-q">${q.q}</div>
+      <div class="vf-btns">
+        <button class="vf-btn vf-v" onclick="ansVF(${qi},true,this)">✅ VRAI</button>
+        <button class="vf-btn vf-f" onclick="ansVF(${qi},false,this)">❌ FAUX</button>
+      </div>
+      <div class="vf-fb" id="vffb${qi}"></div>
+    </div>
+  `).join('');
+}
+function ansVF(qi, ans, btn) {
+  if(vfDone[qi]!==undefined) return;
+  vfDone[qi]=ans;
+  const q=VF_QS[qi];
+  document.querySelectorAll(`#vfc${qi} .vf-btn`).forEach(b=>b.disabled=true);
+  btn.classList.add(ans===q.v?'vf-correct':'vf-wrong');
+  const fb=document.getElementById('vffb'+qi);
+  fb.style.color=ans===q.v?'var(--g)':'var(--r)';
+  fb.innerHTML=(ans===q.v?'✓ Correct ! ':'✗ Incorrect. ')+q.e;
+  if(Object.keys(vfDone).length===VF_QS.length){
+    const sc=VF_QS.filter((_,i)=>vfDone[i]===VF_QS[i].v).length;
+    const el=document.getElementById('vf-score'); el.style.display='block';
+    const col=sc>=9?'#059669':sc>=6?'var(--am)':'var(--r)';
+    el.innerHTML=`Score : <span style="color:${col}">${sc} / 10</span> — ${sc===10?'🏆 Sans faute !':sc>=8?'🎉 Excellent !':sc>=6?'👍 Bien !':'📖 Relis le cours !'}`;
+  }
+}
+
+// ══════════════════════════════════════
+// EX 7 — TEXTE À TROUS
+// ══════════════════════════════════════
+const TROU_WORDS = ['LIDAR','microcontrôleur','batterie','pré-actionneur','effecteur','acquérir','traiter','Wi-Fi',"chaîne d'information","chaîne d'énergie"];
+const TROU_TEXT_PARTS = [
+  "Le robot aspirateur est un système automatisé très sophistiqué. Sa source d'énergie est une ",
+  " rechargeable. Pour se déplacer, il doit d'abord ",
+  " des informations sur son environnement grâce à un capteur ",
+  " qui mesure les distances aux murs et aux meubles. Ces données sont transmises à un ",
+  " (le 'cerveau') qui appartient à la ",
+  ". Il analyse les données et envoie des ordres aux moteurs via un ",
+  " (pont en H). Cette partie appartient à la ",
+  ". Pour communiquer avec l'utilisateur, le robot utilise le ",
+  ". Les brosses et roues du robot sont l'",
+  " final : elles produisent l'action utile — aspirer et se déplacer."
+];
+// answers in order: batterie, acquérir, LIDAR, microcontrôleur, chaîne d'information, pré-actionneur, chaîne d'énergie, Wi-Fi, effecteur
+const TROU_ANSWERS = ['batterie','acquérir','LIDAR','microcontrôleur',"chaîne d'information",'pré-actionneur',"chaîne d'énergie",'Wi-Fi','effecteur'];
+let trouSelected=null, trouState=[];
+
+function initTrou() {
+  trouSelected=null; trouState=new Array(TROU_ANSWERS.length).fill(null);
+  document.getElementById('trou-fb').className='ipanel';
+  // render word bank
+  document.getElementById('trou-choices').innerHTML = TROU_WORDS.map((w,i)=>
+    `<button class="bc-btn" id="tw${i}" onclick="trouSelect('${w}',${i})">${w}</button>`
+  ).join('');
+  // render text with blanks
+  let html = TROU_TEXT_PARTS[0];
+  for(let i=0;i<TROU_ANSWERS.length;i++){
+    html += `<span class="blank" id="tb${i}" onclick="trouFill(${i})">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>`;
+    if(TROU_TEXT_PARTS[i+1]) html += TROU_TEXT_PARTS[i+1];
+  }
+  document.getElementById('trou-text').innerHTML = html;
+}
+
+function trouSelect(w, i) {
+  trouSelected={w,i};
+  document.querySelectorAll('.bc-btn').forEach(b=>b.style.outline='none');
+  document.getElementById('tw'+i).style.outline='2px solid var(--i)';
+}
+
+function trouFill(bi) {
+  if(!trouSelected) {
+    const fb=document.getElementById('trou-fb'); fb.className='ipanel show'; fb.style.borderColor='var(--am)';
+    fb.innerHTML="💡 Clique d'abord sur un mot dans la liste, puis sur le trou à remplir.";
+    return;
+  }
+  const {w,i}=trouSelected;
+  const blank=document.getElementById('tb'+bi);
+  const ok=w===TROU_ANSWERS[bi];
+  blank.textContent=w;
+  blank.className='blank '+(ok?'ok':'ko');
+  if(ok){
+    document.getElementById('tw'+i).classList.add('used');
+    document.getElementById('tw'+i).disabled=true;
+    trouState[bi]=w;
+    const done=trouState.filter(Boolean).length;
+    if(done===TROU_ANSWERS.length){
+      const fb=document.getElementById('trou-fb'); fb.className='ipanel show'; fb.style.borderColor='var(--g)';
+      fb.innerHTML='🏆 Excellent ! Tu as complété tout le texte correctement !';
+    }
+  }
+  trouSelected=null;
+  document.querySelectorAll('.bc-btn').forEach(b=>b.style.outline='none');
+}
+
+// ══════════════════════════════════════
+// EX 8 — SYSTÈME MYSTÈRE
+// ══════════════════════════════════════
+const MYST_QS = [
+  {
+    clues:["Mon actionneur transforme l'énergie électrique en chaleur et en rotation.","Mon effecteur brasse une matière à l'intérieur d'une cuve.","Un capteur NTC contrôle ma température interne.","Mon programme comprend plusieurs cycles (lavage, rinçage, essorage)."],
+    opts:['🧺 Lave-linge','🤖 Robot aspirateur','⚡ Vélo électrique','🚗 Voiture électrique'],
+    a:0, e:"C'est le <strong>lave-linge</strong> ! Le moteur asynchrone entraîne le tambour qui brasse le linge, et le thermostat NTC régule la température de l'eau."
+  },
+  {
+    clues:["Ma chaîne d'information utilise un algorithme SLAM pour me localiser.","Je retourne seul à ma base de chargement quand ma batterie est faible.","Mon effecteur aspire des particules depuis le sol.","Des capteurs infrarouges m'évitent de tomber dans les escaliers."],
+    opts:['🖨️ Imprimante 3D','🤖 Robot aspirateur','🌀 Ventilateur','🏠 Climatiseur'],
+    a:1, e:"C'est le <strong>robot aspirateur</strong> ! Le SLAM (cartographie et localisation simultanées) lui permet de naviguer autonomement, et ses capteurs IR détectent les bords."
+  },
+  {
+    clues:["Un capteur de couple mesure l'effort de l'utilisateur en temps réel.","Mon moteur est limité à 250W et je ne peux pas dépasser 25 km/h en assistance.","Mon effecteur est une roue qui avance grâce à deux sources de puissance.","Je me recharge sur secteur en 3 à 5 heures."],
+    opts:['🛵 Scooter électrique','🚲 Vélo électrique','🛼 Skateboard électrique','🚗 Voiture hybride'],
+    a:1, e:"C'est le <strong>vélo à assistance électrique (VAE)</strong> ! Le capteur de couple permet une assistance proportionnelle à l'effort, et la loi française limite à 25 km/h."
+  },
+  {
+    clues:["Mon pré-actionneur est un servo-moteur commandé en PWM.","Mon effecteur dépose une matière en fusion couche par couche.","Mon unité de traitement exécute du code G-code.","Des fins de course calibrent ma position à chaque démarrage."],
+    opts:['🏭 Machine CNC','🖨️ Imprimante 3D','🤖 Bras robotique','✂️ Découpe laser'],
+    a:1, e:"C'est l'<strong>imprimante 3D</strong> ! Le G-code pilote les servos qui déplacent la tête, et l'extrudeuse (effecteur) dépose le filament fondu couche par couche."
+  },
+  {
+    clues:["Mon actionneur est une pompe qui met un fluide sous pression.","Mon effecteur est un vérin qui lève des charges très lourdes.","Mon pré-actionneur est un distributeur électrohydraulique.","Je peux soulever plusieurs dizaines de tonnes."],
+    opts:['🏗️ Grue hydraulique','⚙️ Moteur diesel','🔧 Presse industrielle','🚜 Tracteur'],
+    a:0, e:"C'est la <strong>grue hydraulique</strong> ! La pompe (actionneur) met l'huile sous pression, le distributeur (pré-actionneur) dirige le fluide vers les vérins (effecteur) qui soulèvent la charge."
+  },
+];
+let mystIdx=0, mystScores=[];
+
+function initMyst() {
+  mystIdx=0; mystScores=[];
+  const prog=document.getElementById('myst-prog');
+  prog.innerHTML=MYST_QS.map((_,i)=>`<div class="myst-dot${i===0?' cur':''}" id="mdot${i}"></div>`).join('');
+  showMyst();
+}
+
+function showMyst() {
+  if(mystIdx>=MYST_QS.length){
+    const sc=mystScores.filter(Boolean).length;
+    document.getElementById('myst-wrap').innerHTML=`
+      <div style="text-align:center;padding:2rem">
+        <div style="font-size:3rem;margin-bottom:.75rem">${sc===5?'🏆':sc>=3?'🎉':'📖'}</div>
+        <div style="font-family:var(--fd);font-size:1.5rem;font-weight:800;margin-bottom:.35rem">Score final : ${sc}/5</div>
+        <div style="color:var(--mu);margin-bottom:1.25rem">${sc===5?'Parfait ! Tu es un expert des systèmes !':sc>=3?'Bien joué ! Encore un peu de pratique !':'Continue à étudier les exemples de la section 3'}</div>
+        <button class="rst-btn" onclick="initMyst()" style="margin:0 auto;display:block">↺ Recommencer</button>
+      </div>`;
+    return;
+  }
+  const q=MYST_QS[mystIdx];
+  document.getElementById('myst-wrap').innerHTML=`
+    <div class="myst-card">
+      <div style="font-family:var(--fm);font-size:9.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--mu);margin-bottom:.5rem">Système ${mystIdx+1} / ${MYST_QS.length}</div>
+      <ul class="myst-clues">${q.clues.map(c=>`<li>${c}</li>`).join('')}</ul>
+      <div style="font-family:var(--fd);font-size:13px;font-weight:700;color:var(--mu);margin-bottom:.5rem">Quel est ce système ?</div>
+      <div class="myst-opts">${q.opts.map((o,oi)=>`<button class="myst-btn" onclick="ansMyst(${oi})">${o}</button>`).join('')}</div>
+      <div class="ipanel" id="myst-fb"></div>
+    </div>`;
+}
+
+function ansMyst(oi) {
+  const q=MYST_QS[mystIdx];
+  document.querySelectorAll('.myst-btn').forEach((b,i)=>{
+    b.disabled=true;
+    if(i===q.a) b.classList.add('mok');
+    else if(i===oi) b.classList.add('mko');
+  });
+  mystScores.push(oi===q.a);
+  const fb=document.getElementById('myst-fb');
+  fb.className='ipanel show'; fb.style.borderColor=oi===q.a?'var(--g)':'var(--r)';
+  fb.innerHTML=(oi===q.a?'✅ Bravo ! ':'❌ Pas tout à fait. ')+q.e+
+    `<div style="margin-top:.85rem"><button class="myst-btn" style="display:inline-flex;background:var(--bg);border-color:var(--brd2)" onclick="nextMyst()">${mystIdx<MYST_QS.length-1?'Système suivant →':'Voir le score →'}</button></div>`;
+  // update dots
+  document.getElementById('mdot'+mystIdx).className='myst-dot '+(oi===q.a?'ok':'ko');
+  if(mystIdx+1<MYST_QS.length) document.getElementById('mdot'+(mystIdx+1)).classList.add('cur');
+}
+
+function nextMyst() { mystIdx++; showMyst(); }
+
+// ══════════════════════════════════════
+// EX 9 — CHASSE AUX ERREURS
+// ══════════════════════════════════════
+const ERR_ROUNDS = [
+  {
+    label:"Chaîne d'énergie — Lave-linge",
+    chain:[
+      {icon:'🔌',fn:'Alimenter',name:'Secteur 230V',ok:true},
+      {icon:'📡',fn:'Distribuer',name:'Capteur NTC',ok:false, fix:'Contacteur moteur'},
+      {icon:'⚙️',fn:'Convertir',name:'Moteur asynchrone',ok:true},
+      {icon:'🔩',fn:'Transmettre',name:'Courroie',ok:true},
+      {icon:'🎯',fn:'Agir',name:'Tambour',ok:true},
+    ],
+    expl:"Le <strong>capteur NTC</strong> est un capteur de température — il appartient à la <strong>chaîne d\'information</strong> (fonction Acquérir), pas à la chaîne d'énergie ! Le bon composant pour la fonction Distribuer est le <strong>contacteur moteur</strong>."
+  },
+  {
+    label:"Chaîne d'information — Robot aspirateur",
+    chain:[
+      {icon:'🖥️',fn:'Acquérir',name:'Microcontrôleur',ok:false, fix:'Capteur LIDAR'},
+      {icon:'🖥️',fn:'Traiter',name:'Microcontrôleur ARM',ok:true},
+      {icon:'📤',fn:'Communiquer',name:'Module Wi-Fi',ok:true},
+    ],
+    expl:"Le <strong>microcontrôleur</strong> appartient à la fonction <strong>Traiter</strong>, pas à la fonction Acquérir. Pour la fonction Acquérir, il faut un <strong>capteur LIDAR</strong> (ou un capteur infrarouge) qui mesure l'environnement."
+  },
+  {
+    label:"Chaîne d'énergie — Vélo électrique",
+    chain:[
+      {icon:'🔋',fn:'Alimenter',name:'Batterie 36V',ok:true},
+      {icon:'⏩',fn:'Distribuer',name:'Contrôleur BLDC',ok:true},
+      {icon:'⚙️',fn:'Convertir',name:'Moteur brushless',ok:true},
+      {icon:'🔩',fn:'Transmettre',name:'Afficheur LCD',ok:false, fix:'Pédalier + chaîne'},
+      {icon:'🎯',fn:'Agir',name:'Roue motrice',ok:true},
+    ],
+    expl:"L'<strong>afficheur LCD</strong> appartient à la chaîne d'information (fonction Communiquer). La fonction Transmettre doit contenir le <strong>pédalier + chaîne</strong> qui transmettent le mouvement à la roue."
+  },
+];
+let errRound=0, errFixed=false;
+
+function initErr() {
+  errRound=0; errFixed=false; showErrRound();
+}
+
+function showErrRound() {
+  const r=ERR_ROUNDS[errRound];
+  const chainHtml=r.chain.map((c,ci)=>`
+    ${ci>0?'<div class="sarr">→</div>':''}
+    <div class="err-comp" id="ec${ci}" onclick="errClick(${ci})">
+      <div class="ei">${c.icon}</div>
+      <div class="ef" style="color:${r.label.includes('info')?'var(--i2)':'var(--e2)'}">${c.fn}</div>
+      <div class="en">${c.name}</div>
+    </div>
+  `).join('');
+  document.getElementById('err-wrap').innerHTML=`
+    <div style="font-family:var(--fm);font-size:9.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--mu);margin-bottom:.65rem">Manche ${errRound+1}/${ERR_ROUNDS.length} · ${r.label}</div>
+    <p style="font-size:13.5px;color:var(--mu);margin-bottom:.75rem">🕵️ Un composant est mal placé dans cette chaîne. Clique sur l'intrus !</p>
+    <div class="err-chain">${chainHtml}</div>
+    <div class="ipanel" id="err-fb"></div>
+    <div style="margin-top:.75rem;display:flex;gap:.75rem">
+      ${errRound>0?`<button class="rst-btn" onclick="errRound--;showErrRound()">← Manche précédente</button>`:''}
+      ${errRound<ERR_ROUNDS.length-1?`<button class="rst-btn" style="opacity:.4" id="err-next-btn" disabled onclick="errRound++;errFixed=false;showErrRound()">Manche suivante →</button>`:`<button class="rst-btn" style="opacity:.4" id="err-next-btn" disabled onclick="initErr()">↺ Recommencer</button>`}
+    </div>`;
+}
+
+function errClick(ci) {
+  const r=ERR_ROUNDS[errRound];
+  const c=r.chain[ci];
+  const fb=document.getElementById('err-fb');
+  if(c.ok){
+    document.getElementById('ec'+ci).classList.add('err-bad');
+    fb.className='ipanel show'; fb.style.borderColor='var(--r)';
+    fb.innerHTML=`❌ Non, <strong>${c.name}</strong> est bien à sa place dans cette chaîne. Cherche encore !`;
+    setTimeout(()=>document.getElementById('ec'+ci)?.classList.remove('err-bad'),500);
+  } else {
+    document.getElementById('ec'+ci).className='err-comp err-ok';
+    document.getElementById('ec'+ci).innerHTML=`<div class="ei">✅</div><div class="ef" style="color:var(--g)">Trouvé !</div><div class="en" style="color:var(--g)">→ ${c.fix}</div>`;
+    fb.className='ipanel show'; fb.style.borderColor='var(--g)';
+    fb.innerHTML=`✅ Bravo ! ${r.expl}`;
+    const nb=document.getElementById('err-next-btn');
+    if(nb){nb.disabled=false;nb.style.opacity='1';}
+  }
+}
+
+// ══════════════════════════════════════
+// EX 10 — SCÉNARIOS DE PANNE
+// ══════════════════════════════════════
+const PANNES = [
+  {
+    title:"Lave-linge : le tambour ne tourne plus",
+    desc:"En appuyant sur Démarrage, rien ne se passe : le tambour reste immobile. Le programme semble tourner (l'afficheur indique le cycle), l'eau entre normalement dans la cuve.",
+    question:"Quelle est la cause la plus probable de cette panne ?",
+    choices:[
+      "Le thermostat NTC est défaillant",
+      "Le contacteur moteur ne commande plus le moteur",
+      "Le capteur de niveau d'eau est cassé",
+      "La résistance chauffante est grillée",
+    ],
+    a:1, fb:"Le programme fonctionne (afficheur OK) et l'eau entre (pompe OK). Seul le moteur ne tourne pas. Le problème vient du <strong>contacteur moteur</strong> (pré-actionneur) qui ne transmet plus l'ordre de la carte électronique vers le moteur."
+  },
+  {
+    title:"Robot aspirateur : tourne en rond sans avancer",
+    desc:"Le robot démarre, mais décrit des cercles sur place sans sembler avoir de trajectoire logique. La brosse aspire normalement.",
+    question:"Dans quelle fonction de la chaîne d'information se situe probablement le problème ?",
+    choices:[
+      "Communiquer (le Wi-Fi est coupé)",
+      "Acquérir (les capteurs LIDAR ou IR sont défaillants)",
+      "Traiter (le microcontrôleur est surchargé)",
+      "La panne est dans la chaîne d'énergie",
+    ],
+    a:1, fb:"Le robot tourne en rond car il ne voit pas son environnement. Le capteur LIDAR ou les capteurs infrarouges sont défaillants — la fonction <strong>Acquérir</strong> ne fournit plus de données correctes au microcontrôleur."
+  },
+  {
+    title:"Vélo électrique : plus aucune assistance",
+    desc:"En pédalant, le moteur ne donne plus aucune assistance. L'afficheur fonctionne, la batterie est chargée à 80%. Le moteur ne chauffe pas.",
+    question:"Où se situe probablement la panne ?",
+    choices:[
+      "Batterie déchargée (Alimenter)",
+      "Roue motrice bloquée (Agir)",
+      "Capteur de couple hors service (Acquérir)",
+      "Contrôleur BLDC grillé (Distribuer)",
+    ],
+    a:2, fb:"La batterie est OK et l'afficheur fonctionne. Si le capteur de couple (fonction <strong>Acquérir</strong>) ne transmet plus d'information, le calculateur ne peut pas décider l'assistance. C'est bien la chaîne d'information qui est en cause."
+  },
+  {
+    title:"Imprimante 3D : couches décalées",
+    desc:"Les premières couches sont parfaites, mais au bout de 30 minutes, les couches commencent à se décaler. Le filament extrude normalement.",
+    question:"Dans quelle fonction de la chaîne d'énergie se situe probablement la panne ?",
+    choices:[
+      "Alimenter : la tension d'alimentation est instable",
+      "Transmettre : les moteurs pas-à-pas perdent des pas",
+      "Convertir : l'extrudeuse surchauffe",
+      "Agir : le plateau est mal nivelé",
+    ],
+    a:1, fb:"Des couches décalées signifient que la tête se déplace correctement au début, puis perd des pas. C'est un problème de <strong>transmission</strong> : les moteurs pas-à-pas ont perdu leur synchronisation, probablement à cause de vibrations ou d'une vitesse trop élevée."
+  },
+  {
+    title:"Lave-vaisselle : la vaisselle ressort sale",
+    desc:"Le lave-vaisselle termine son cycle normalement. L'eau chauffait bien (afficheur : 65°C). Mais la vaisselle est encore sale.",
+    question:"Quelle est la cause la plus probable ?",
+    choices:[
+      "La carte électronique est en panne",
+      "Le contacteur ne commande plus la pompe",
+      "Les bras de lavage gicleurs sont bouchés (effecteur)",
+      "Le capteur de turbidité est défaillant",
+    ],
+    a:2, fb:"Le programme tourne, l'eau chauffe, la pompe fonctionne. Si la vaisselle est sale, c'est que l'eau ne giclait pas bien. Les <strong>bras de lavage</strong> (effecteur, fonction Agir) sont probablement bouchés par du calcaire ou des résidus."
+  },
+];
+let panneIdx=0;
+function initPanne(){panneIdx=0;showPanne();}
+function showPanne(){
+  if(panneIdx>=PANNES.length){
+    document.getElementById('panne-wrap').innerHTML=`<div style="text-align:center;padding:2rem"><div style="font-size:3rem;margin-bottom:.75rem">🔧</div><div style="font-family:var(--fd);font-size:1.4rem;font-weight:800;margin-bottom:.35rem">Tous les scénarios résolus !</div><div style="color:var(--mu);margin-bottom:1.25rem">Tu sais maintenant diagnostiquer les pannes des systèmes automatisés.</div><button class="rst-btn" style="margin:0 auto;display:block" onclick="initPanne()">↺ Recommencer</button></div>`;
+    return;
+  }
+  const p=PANNES[panneIdx];
+  document.getElementById('panne-wrap').innerHTML=`
+    <div class="scenario-panel">
+      <div class="sc-counter">Scénario ${panneIdx+1}/${PANNES.length}</div>
+      <div class="sc-title">⚠️ ${p.title}</div>
+      <div class="sc-desc">${p.desc}</div>
+      <div class="sc-question">❓ ${p.question}</div>
+      <div class="sc-choices">${p.choices.map((c,ci)=>`<button class="sc-choice" onclick="ansPanne(${ci})">${c}</button>`).join('')}</div>
+      <div class="sc-fb" id="panne-fb"></div>
+    </div>`;
+}
+function ansPanne(ci){
+  const p=PANNES[panneIdx];
+  document.querySelectorAll('.sc-choice').forEach((b,i)=>{
+    b.disabled=true;
+    if(i===p.a)b.classList.add('sc-ok');
+    else if(i===ci)b.classList.add('sc-ko');
+  });
+  const fb=document.getElementById('panne-fb');
+  fb.innerHTML=(ci===p.a?'✅ Bonne analyse ! ':'❌ Pas tout à fait. ')+p.fb+
+    `<div style="margin-top:.85rem"><button class="sc-nbtn" onclick="panneIdx++;showPanne()">${panneIdx<PANNES.length-1?'Scénario suivant →':'Terminer ✓'}</button></div>`;
+}
+
+</script>
+</body>
+</html>
